@@ -1,30 +1,72 @@
 {% extends "base.html" %}
 {% block title %}Acceso Funcionarios · DSM Padre Las Casas{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 fw-bold mb-2">Acceso Extranet Funcionarios</h1>
-                <p class="text-muted small">Protegido con RBAC, Row-Level Security y bloqueo preventivo tras 5 intentos fallidos.</p>
-                {% if error %}
-                    <div class="alert alert-danger small">{{ error }}</div>
-                {% endif %}
-                <form method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ next }}">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Usuario</label>
-                        <input type="text" name="username" value="{{ username_val }}" class="form-control" required autofocus>
+<div class="row justify-content-center py-3">
+    <div class="col-lg-10">
+        <div class="login-shell">
+            <div class="row g-0">
+                <div class="col-lg-5 login-aside p-4 p-lg-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge text-bg-info mb-3"><i class="bi bi-shield-lock-fill me-1"></i>Acceso Restringido</span>
+                        <h1 class="h3 fw-bold mb-3">Extranet de Gestión DSM Padre Las Casas</h1>
+                        <p class="small opacity-75 mb-4">
+                            Plataforma interna para el seguimiento legal de expedientes OIRS (Ley N° 20.584), tablero híbrido de satisfacción y autogestión de avisos sanitarios.
+                        </p>
+                        <ul class="list-unstyled small opacity-90 d-flex flex-column gap-2">
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Control de acceso por rol (5 perfiles RBAC)</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Aislamiento territorial por CESFAM (RLS anti-IDOR)</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Bloqueo preventivo tras 5 intentos fallidos</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Cifrado Argon2id y bitácora auditable</li>
+                        </ul>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Contraseña</label>
-                        <input type="password" name="password" class="form-control" required>
+                    <div class="pt-4 border-top border-secondary small opacity-75">
+                        ¿Eres usuario o paciente? <a href="{% url 'portal:home' %}" class="text-white fw-semibold">Vuelve al portal ciudadano</a>.
                     </div>
-                    <button type="submit" class="btn btn-dsm w-100">Iniciar Sesión</button>
-                </form>
+                </div>
+                <div class="col-lg-7 p-4 p-lg-5">
+                    <h2 class="h4 fw-bold mb-1" style="color:var(--dsm-navy);">Iniciar Sesión</h2>
+                    <p class="text-muted small mb-4">Ingresa tus credenciales institucionales asignadas por la Unidad TI.</p>
+                    {% if error %}
+                        <div class="alert alert-danger small" role="alert"><i class="bi bi-exclamation-octagon-fill me-2"></i>{{ error }}</div>
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label fw-semibold">Usuario institucional</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                <input type="text" id="id_username" name="username" value="{{ username_val }}" class="form-control" placeholder="Ej: admin.dsm o oirs.colinas" required autofocus>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label fw-semibold">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                                <input type="password" id="id_password" name="password" class="form-control" placeholder="••••••••" required>
+                                <button type="button" class="btn btn-outline-secondary" id="toggle-pwd" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-dsm w-100 py-2">
+                            <i class="bi bi-box-arrow-in-right"></i>Ingresar a la Extranet
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    const btnPwd = document.getElementById("toggle-pwd");
+    const inpPwd = document.getElementById("id_password");
+    if (btnPwd && inpPwd) {
+        btnPwd.addEventListener("click", () => {
+            const isPwd = inpPwd.type === "password";
+            inpPwd.type = isPwd ? "text" : "password";
+            btnPwd.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        });
+    }
+</script>
 {% endblock %}

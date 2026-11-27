@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" fill="#EFF6FF"/>
+  <circle cx="145" cy="160" r="76" fill="#0056B3" opacity="0.12"/>
+  <circle cx="145" cy="160" r="52" fill="#0056B3"/>
+  <path d="M145 128 L168 140 L168 164 C168 180 157 190 145 196 C133 190 122 180 122 164 L122 140 Z" fill="#FFFFFF"/>
+  <path d="M137 162 L143 168 L156 153" fill="none" stroke="#0D7C66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="255" y="142" font-family="Segoe UI, sans-serif" font-size="22" font-weight="800" fill="#0F2942">Campaña Preventiva</text>
+  <text x="255" y="172" font-family="Segoe UI, sans-serif" font-size="15" fill="#334155">Vacunatorios gratuitos en</text>
+  <text x="255" y="196" font-family="Segoe UI, sans-serif" font-size="15" fill="#334155">los 4 CESFAM de la comuna</text>
+</svg>

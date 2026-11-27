@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" fill="#E6F4F1"/>
+  <path d="M0 245 Q160 190 320 235 T600 215 L600 320 L0 320 Z" fill="#0D7C66" opacity="0.25"/>
+  <rect x="0" y="296" width="600" height="24" fill="#0F2942"/>
+  <path d="M20 308 L32 298 L44 308 L32 318 Z M80 308 L92 298 L104 308 L92 318 Z M140 308 L152 298 L164 308 L152 318 Z M200 308 L212 298 L224 308 L212 318 Z M260 308 L272 298 L284 308 L272 318 Z M320 308 L332 298 L344 308 L332 318 Z M380 308 L392 298 L404 308 L392 318 Z M440 308 L452 298 L464 308 L452 318 Z M500 308 L512 298 L524 308 L512 318 Z M560 308 L572 298 L584 308 L572 318 Z" fill="#14B8A6"/>
+  <circle cx="150" cy="145" r="68" fill="#FFFFFF" stroke="#0D7C66" stroke-width="4"/>
+  <path d="M150 96 C176 122 178 162 150 194 C122 162 124 122 150 96 Z" fill="#0D7C66"/>
+  <line x1="150" y1="108" x2="150" y2="192" stroke="#E6F4F1" stroke-width="3"/>
+  <text x="255" y="138" font-family="Segoe UI, sans-serif" font-size="22" font-weight="800" fill="#0F2942">Salud Intercultural</text>
+  <text x="255" y="168" font-family="Segoe UI, sans-serif" font-size="15" fill="#115E59">Programa PESPI · Lawen</text>
+  <text x="255" y="192" font-family="Segoe UI, sans-serif" font-size="15" fill="#334155">y participación comunitaria</text>
+</svg>

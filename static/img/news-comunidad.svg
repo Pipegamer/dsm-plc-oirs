@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" fill="#E8F1FA"/>
+  <circle cx="490" cy="70" r="90" fill="#BFDBFE" opacity="0.6"/>
+  <rect x="55" y="75" width="210" height="175" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="3"/>
+  <rect x="148" y="108" width="24" height="68" rx="4" fill="#0056B3"/>
+  <rect x="126" y="130" width="68" height="24" rx="4" fill="#0056B3"/>
+  <rect x="92" y="198" width="136" height="14" rx="7" fill="#CBD5E1"/>
+  <rect x="115" y="220" width="90" height="10" rx="5" fill="#E2E8F0"/>
+  <text x="305" y="145" font-family="Segoe UI, sans-serif" font-size="22" font-weight="800" fill="#0F2942">Salud Comunal</text>
+  <text x="305" y="176" font-family="Segoe UI, sans-serif" font-size="15" fill="#334155">Equipamiento y rondas</text>
+  <text x="305" y="198" font-family="Segoe UI, sans-serif" font-size="15" fill="#334155">en terreno · DSM PLC</text>
+</svg>

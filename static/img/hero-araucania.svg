@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DCEBFA"/>
+      <stop offset="65%" stop-color="#F2F7FC"/>
+      <stop offset="100%" stop-color="#E6F2EE"/>
+    </linearGradient>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A749E"/>
+      <stop offset="100%" stop-color="#2B4D70"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <circle cx="660" cy="96" r="46" fill="#FDE68A" opacity="0.85"/>
+  <!-- Volcán / Cordillera de La Araucanía -->
+  <path d="M0 320 L165 180 L285 265 L455 128 L610 250 L725 185 L800 245 L800 520 L0 520 Z" fill="url(#mtn)" opacity="0.88"/>
+  <path d="M455 128 L412 178 L442 170 L458 186 L480 168 L502 176 Z" fill="#FFFFFF" opacity="0.92"/>
+  <path d="M165 180 L138 214 L162 208 L182 218 L195 206 Z" fill="#FFFFFF" opacity="0.78"/>
+  <!-- Colinas verdes -->
+  <path d="M0 365 Q210 305 430 355 T800 335 L800 520 L0 520 Z" fill="#0F766E" opacity="0.22"/>
+  <path d="M0 400 Q260 355 520 390 T800 375 L800 520 L0 520 Z" fill="#0D7C66" opacity="0.35"/>
+  <!-- Araucarias -->
+  <g fill="#115E59">
+    <rect x="84" y="290" width="8" height="95" rx="3"/>
+    <ellipse cx="88" cy="285" rx="34" ry="12"/><ellipse cx="88" cy="306" rx="26" ry="9"/><ellipse cx="88" cy="326" rx="18" ry="7"/>
+    <rect x="698" y="295" width="9" height="100" rx="3"/>
+    <ellipse cx="702" cy="290" rx="38" ry="13"/><ellipse cx="702" cy="312" rx="28" ry="10"/><ellipse cx="702" cy="334" rx="20" ry="7"/>
+  </g>
+  <!-- Edificio CESFAM moderno -->
+  <rect x="175" y="245" width="450" height="185" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="175" y="245" width="450" height="26" rx="8" fill="#0F2942"/>
+  <rect x="330" y="210" width="140" height="44" rx="10" fill="#0056B3"/>
+  <rect x="392" y="219" width="16" height="26" rx="3" fill="#FFFFFF"/>
+  <rect x="387" y="224" width="26" height="16" rx="3" fill="#FFFFFF"/>
+  <!-- Ventanas y acceso -->
+  <g fill="#DCEBFA" stroke="#93C5FD" stroke-width="2">
+    <rect x="205" y="292" width="66" height="44" rx="6"/><rect x="285" y="292" width="66" height="44" rx="6"/>
+    <rect x="449" y="292" width="66" height="44" rx="6"/><rect x="529" y="292" width="66" height="44" rx="6"/>
+    <rect x="205" y="352" width="66" height="44" rx="6"/><rect x="529" y="352" width="66" height="44" rx="6"/>
+  </g>
+  <rect x="358" y="334" width="84" height="96" rx="8" fill="#0F2942"/>
+  <rect x="372" y="346" width="56" height="84" rx="4" fill="#E0F2FE"/>
+  <line x1="400" y1="346" x2="400" y2="430" stroke="#0F2942" stroke-width="3"/>
+  <!-- Suelo y camino accesible -->
+  <rect x="0" y="428" width="800" height="92" fill="#E2ECE8"/>
+  <path d="M350 430 L450 430 L495 520 L305 520 Z" fill="#CBD5E1"/>
+  <rect x="24" y="454" width="248" height="44" rx="10" fill="#FFFFFF" opacity="0.95"/>
+  <circle cx="48" cy="476" r="10" fill="#0D7C66"/>
+  <text x="68" y="472" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F2942">Red APS Padre Las Casas</text>
+  <text x="68" y="488" font-family="Segoe UI, sans-serif" font-size="11" fill="#475569">4 CESFAM · SAR 24/7 · CCR</text>
+</svg>

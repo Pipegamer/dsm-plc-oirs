@@ -1,72 +1,39 @@
-{% extends "base.html" %}
+{% extends "extranet_base.html" %}
+{% block topbar_title %}Bandeja OIRS y Sem?foro Legal{% endblock %}
 {% block title %}Panel Administrativo OIRS · DSM Padre Las Casas{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <div>
-        <span class="badge text-bg-primary-subtle text-primary border border-primary-subtle mb-1">
+        <span class="badge text-bg-primary mb-1">
             <i class="bi bi-shield-check me-1"></i>{{ user.get_rol_display }}
             {% if user.establecimiento %} · {{ user.establecimiento.nombre }}{% else %} · Alcance Comunal{% endif %}
         </span>
         <h1 class="h3 fw-bold mb-0">Panel de Gestión OIRS y Semáforo Legal</h1>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{% url 'satisfaccion:dashboard' %}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" style="min-height:48px;border-radius:10px;">
-            <i class="bi bi-bar-chart-line"></i> Ver Dashboard
-        </a>
-        <a href="{% url 'oirs:crear' %}" class="btn btn-dsm d-inline-flex align-items-center gap-2">
-            <i class="bi bi-plus-circle"></i> Digitar Solicitud Presencial
-        </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'satisfaccion:dashboard' %}" class="btn btn-outline-dsm"><i class="bi bi-bar-chart-line"></i>Dashboard Híbrido</a>
+        <a href="{% url 'oirs:crear' %}" class="btn btn-dsm"><i class="bi bi-plus-circle"></i>Digitar Presencial</a>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card kpi-card h-100">
-            <div class="card-body">
-                <div class="small text-muted fw-semibold">Total Visibles</div>
-                <div class="display-6 fw-bold mt-1">{{ kpi.total }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card kpi-card kpi-verde h-100">
-            <div class="card-body">
-                <div class="small fw-semibold" style="color:var(--dsm-verde);"><i class="bi bi-check-circle-fill me-1"></i>En Plazo (≤ 8 días)</div>
-                <div class="display-6 fw-bold mt-1" style="color:var(--dsm-verde);">{{ kpi.verde }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card kpi-card kpi-amarillo h-100">
-            <div class="card-body">
-                <div class="small fw-semibold" style="color:var(--dsm-amarillo);"><i class="bi bi-exclamation-triangle-fill me-1"></i>En Alerta (9–12 días)</div>
-                <div class="display-6 fw-bold mt-1" style="color:var(--dsm-amarillo);">{{ kpi.amarillo }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card kpi-card kpi-rojo h-100">
-            <div class="card-body">
-                <div class="small fw-semibold" style="color:var(--dsm-rojo);"><i class="bi bi-exclamation-octagon-fill me-1"></i>Crítico / Vencido</div>
-                <div class="display-6 fw-bold mt-1" style="color:var(--dsm-rojo);">{{ kpi.rojo }}</div>
-            </div>
-        </div>
-    </div>
+    <div class="col-6 col-lg-3"><div class="card kpi-card h-100"><div class="card-body"><div class="small text-muted fw-semibold">Total Visibles</div><div class="display-6 fw-bold mt-1">{{ kpi.total }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi-card kpi-verde h-100"><div class="card-body"><div class="small fw-semibold" style="color:var(--dsm-verde);"><i class="bi bi-check-circle-fill me-1"></i>En Plazo (≤ 8 d.h.)</div><div class="display-6 fw-bold mt-1" style="color:var(--dsm-verde);">{{ kpi.verde }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi-card kpi-amarillo h-100"><div class="card-body"><div class="small fw-semibold" style="color:var(--dsm-amarillo);"><i class="bi bi-exclamation-triangle-fill me-1"></i>En Alerta (9–12 d.h.)</div><div class="display-6 fw-bold mt-1" style="color:var(--dsm-amarillo);">{{ kpi.amarillo }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi-card kpi-rojo h-100"><div class="card-body"><div class="small fw-semibold" style="color:var(--dsm-rojo);"><i class="bi bi-exclamation-octagon-fill me-1"></i>Crítico / Vencido</div><div class="display-6 fw-bold mt-1" style="color:var(--dsm-rojo);">{{ kpi.rojo }}</div></div></div></div>
 </div>
 
 <form method="get" class="card mb-4">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
-            <label class="form-label small fw-semibold text-muted">Buscar por folio, RUT o solicitante</label>
+            <label class="form-label small fw-semibold text-muted">Buscar por folio, RUT o nombre</label>
             <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Ej: OIRS-2026 o 16420891">
         </div>
         <div class="col-md-3">
             <label class="form-label small fw-semibold text-muted">Estado</label>
             <select name="estado" class="form-select">
                 <option value="">Todos los estados</option>
-                {% for val, lbl in estados %}
-                    <option value="{{ val }}" {% if estado_f == val %}selected{% endif %}>{{ lbl }}</option>
-                {% endfor %}
+                {% for val, lbl in estados %}<option value="{{ val }}" {% if estado_f == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
             </select>
         </div>
         {% if user.tiene_alcance_comunal %}
@@ -74,15 +41,11 @@
             <label class="form-label small fw-semibold text-muted">Establecimiento</label>
             <select name="establecimiento" class="form-select">
                 <option value="">Toda la comuna</option>
-                {% for c in centros %}
-                    <option value="{{ c.id_establecimiento }}" {% if centro_f == c.id_establecimiento|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
-                {% endfor %}
+                {% for c in centros %}<option value="{{ c.id_establecimiento }}" {% if centro_f == c.id_establecimiento|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
             </select>
         </div>
         {% endif %}
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-dsm w-100"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dsm w-100"><i class="bi bi-funnel"></i>Filtrar</button></div>
     </div>
 </form>
 
@@ -91,14 +54,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th class="ps-3">Folio</th>
-                    <th>Ingreso</th>
-                    <th>Solicitante</th>
-                    <th>Establecimiento</th>
-                    <th>Causal</th>
-                    <th>Estado</th>
-                    <th>Semáforo Legal</th>
-                    <th class="text-end pe-3">Acción</th>
+                    <th class="ps-3">Folio</th><th>Ingreso</th><th>Solicitante</th><th>Establecimiento</th><th>Causal</th><th>Estado</th><th>Semáforo Legal</th><th class="text-end pe-3">Acción</th>
                 </tr>
             </thead>
             <tbody>
@@ -106,10 +62,7 @@
                 <tr>
                     <td class="ps-3 fw-bold text-primary">{{ f.solicitud.folio }}</td>
                     <td class="small">{{ f.solicitud.fecha_ingreso|date:"d/m/Y" }}</td>
-                    <td>
-                        <div class="fw-semibold">{{ f.solicitud.solicitante.nombres }} {{ f.solicitud.solicitante.apellidos }}</div>
-                        <div class="small text-muted">{{ f.solicitud.solicitante.rut }}</div>
-                    </td>
+                    <td><div class="fw-semibold">{{ f.solicitud.solicitante.nombres }} {{ f.solicitud.solicitante.apellidos }}</div><div class="small text-muted">{{ f.solicitud.solicitante.rut }}</div></td>
                     <td class="small">{{ f.solicitud.establecimiento.nombre }}</td>
                     <td class="small">{{ f.solicitud.categoria.nombre_causal }}</td>
                     <td><span class="badge rounded-pill text-bg-secondary">{{ f.solicitud.get_estado_actual_display }}</span></td>
@@ -124,11 +77,7 @@
                             <span class="badge rounded-pill text-bg-dark px-3 py-2"><i class="bi bi-check2-all me-1"></i>Resuelto</span>
                         {% endif %}
                     </td>
-                    <td class="text-end pe-3">
-                        <a href="{% url 'oirs:detalle' f.solicitud.pk %}" class="btn btn-sm btn-outline-primary rounded-3 px-3">
-                            Gestionar <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </td>
+                    <td class="text-end pe-3"><a href="{% url 'oirs:detalle' f.solicitud.pk %}" class="btn btn-outline-dsm btn-sm" style="min-height: 38px;">Gestionar</a></td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="8" class="text-center py-5 text-muted">No hay solicitudes que coincidan con el filtro actual.</td></tr>

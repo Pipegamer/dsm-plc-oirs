@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Extranet Funcionarios · DSM Padre Las Casas{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/dsm.css' %}" rel="stylesheet">
+</head>
+<body>
+    <div class="extranet-shell">
+        <aside class="extranet-sidebar p-3">
+            <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-secondary">
+                <div class="rounded-3 bg-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                    <i class="bi bi-hospital-fill text-white fs-5"></i>
+                </div>
+                <div class="lh-sm">
+                    <div class="fw-bold text-white">Extranet DSM</div>
+                    <div class="small opacity-75">Padre Las Casas</div>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 mb-3" style="background:rgba(255,255,255,0.08);">
+                <div class="small opacity-75">Sesión activa</div>
+                <div class="fw-bold text-white">{{ user.username }}</div>
+                <span class="badge text-bg-info mt-1">{{ user.get_rol_display }}</span>
+                <div class="small opacity-75 mt-1">
+                    <i class="bi bi-building me-1"></i>{% if user.establecimiento %}{{ user.establecimiento.nombre }}{% else %}Alcance Comunal{% endif %}
+                </div>
+            </div>
+
+            <nav class="d-flex flex-column gap-1 flex-grow-1">
+                {% if user.puede_gestionar_oirs %}
+                    <a class="side-link {% if request.resolver_match.url_name == 'panel' %}active{% endif %}" href="{% url 'oirs:panel' %}">
+                        <i class="bi bi-kanban"></i>Bandeja OIRS
+                    </a>
+                    <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'satisfaccion:dashboard' %}">
+                        <i class="bi bi-bar-chart-line"></i>Dashboard Híbrido
+                    </a>
+                    <a class="side-link" href="{% url 'oirs:crear' %}">
+                        <i class="bi bi-file-earmark-plus"></i>Digitar Presencial
+                    </a>
+                {% endif %}
+                {% if user.puede_publicar_avisos %}
+                    <a class="side-link {% if request.resolver_match.url_name == 'gestion_avisos' %}active{% endif %}" href="{% url 'portal:gestion_avisos' %}">
+                        <i class="bi bi-megaphone"></i>Noticias y Avisos
+                    </a>
+                {% endif %}
+                {% if user.puede_ver_auditoria %}
+                    <a class="side-link {% if request.resolver_match.url_name == 'auditoria' %}active{% endif %}" href="{% url 'cuentas:auditoria' %}">
+                        <i class="bi bi-shield-check"></i>Auditoría TI y Cuentas
+                    </a>
+                {% endif %}
+                <hr class="border-secondary my-2">
+                <a class="side-link" href="{% url 'satisfaccion:totem' %}"><i class="bi bi-tablet-landscape"></i>Abrir Modo Tótem</a>
+                <a class="side-link" href="{% url 'portal:home' %}"><i class="bi bi-globe2"></i>Ver Portal Público</a>
+            </nav>
+
+            <form method="post" action="{% url 'cuentas:logout' %}" class="mt-3 pt-3 border-top border-secondary">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light w-100 btn-sm py-2">
+                    <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
+                </button>
+            </form>
+        </aside>
+
+        <div class="extranet-main">
+            <div class="guarda-mapuche" aria-hidden="true"></div>
+            <header class="extranet-topbar d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="fw-bold" style="color:var(--dsm-navy);">{% block topbar_title %}Panel de Gestión Institucional{% endblock %}</div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" id="btn-font-dec" class="btn btn-sm btn-outline-secondary">A-</button>
+                    <button type="button" id="btn-font-inc" class="btn btn-sm btn-outline-secondary">A+</button>
+                    <button type="button" id="btn-alto-contraste" class="btn btn-sm btn-outline-dark" aria-pressed="false"><i class="bi bi-circle-half me-1"></i>Contraste</button>
+                </div>
+            </header>
+
+            <main class="p-3 p-lg-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/accesibilidad.js' %}"></script>
+</body>
+</html>

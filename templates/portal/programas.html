@@ -1,40 +1,81 @@
 {% extends "base.html" %}
 {% block title %}Programas de Salud y Trámites · DSM Padre Las Casas{% endblock %}
 {% block content %}
-<h1 class="h3 fw-bold mb-3">Programas de Salud, Trámites e Inscripción APS</h1>
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm"><div class="card-body">
-            <h2 class="h5 fw-bold">Inscripción en CESFAM</h2>
-            <p class="small text-muted">Presenta tu Cédula de Identidad, acreditación FONASA y comprobante de domicilio en el mesón SOME de tu CESFAM correspondiente según tu sector.</p>
-            <a href="{% url 'portal:sectorizacion' %}" class="btn btn-sm btn-outline-primary">Ver qué CESFAM me corresponde</a>
-        </div></div>
+<div class="mb-4">
+    <span class="badge text-bg-primary mb-2"><i class="bi bi-heart-pulse me-1"></i>Atención Primaria de Salud</span>
+    <h1 class="h2 fw-bold mb-1">Programas de Salud, Trámites e Inscripción</h1>
+    <p class="text-muted mb-0">Guía ciudadana clara para acceder a los servicios de la red de salud municipal de Padre Las Casas.</p>
+</div>
+
+<div class="row g-3 mb-5">
+    <div class="col-md-4" id="telesalud">
+        <div class="card h-100 kpi-card p-3">
+            <div class="card-body d-flex flex-column">
+                <span class="quick-icon bg-primary-subtle text-primary"><i class="bi bi-calendar2-check"></i></span>
+                <h2 class="h5 fw-bold">Pedir Hora (Telesalud)</h2>
+                <p class="small text-muted flex-grow-1">
+                    La agenda clínica de horas médicas opera directamente en el sistema ministerial <strong>Telesalud / Rayén Salud</strong>.
+                    Solicita tu hora desde el portal oficial sin duplicar trámites.
+                </p>
+                <a href="https://telesalud.gob.cl/" target="_blank" rel="noopener" class="btn btn-dsm w-100">
+                    Ir a Telesalud MINSAL <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4" id="inscripcion">
+        <div class="card h-100 kpi-card kpi-salud p-3">
+            <div class="card-body d-flex flex-column">
+                <span class="quick-icon bg-success-subtle text-success"><i class="bi bi-person-vcard"></i></span>
+                <h2 class="h5 fw-bold">Inscripción en CESFAM</h2>
+                <p class="small text-muted flex-grow-1">
+                    Para inscribirte presenta en el mesón SOME de tu centro: <strong>Cédula de Identidad</strong>, certificado de afiliación
+                    <strong>FONASA</strong> y comprobante de domicilio en Padre Las Casas.
+                </p>
+                <a href="{% url 'portal:sectorizacion' %}" class="btn btn-salud w-100">
+                    <i class="bi bi-geo-alt"></i>Ver mi CESFAM por sector
+                </a>
+            </div>
+        </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100 shadow-sm"><div class="card-body">
-            <h2 class="h5 fw-bold">Solicitud de Horas (Telesalud)</h2>
-            <p class="small text-muted">La agenda clínica opera en la plataforma ministerial Telesalud / Rayén Salud. Para evitar duplicidad, accede directamente al canal oficial del MINSAL.</p>
-            <a href="https://telesalud.gob.cl/" target="_blank" rel="noopener" class="btn btn-sm btn-dsm">Ir a Telesalud MINSAL ↗</a>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm"><div class="card-body">
-            <h2 class="h5 fw-bold">Orientación y Urgencias</h2>
-            <p class="small text-muted">SAR Padre Las Casas (Av. La Paz 100) atiende 24/7. Para orientación médica telefónica gratuita las 24 horas llama a <strong>Salud Responde 600 360 7777</strong>.</p>
-        </div></div>
+        <div class="card h-100 kpi-card kpi-rojo p-3">
+            <div class="card-body d-flex flex-column">
+                <span class="quick-icon bg-danger-subtle text-danger"><i class="bi bi-telephone-inbound"></i></span>
+                <h2 class="h5 fw-bold">Urgencias SAR y Orientación</h2>
+                <p class="small text-muted flex-grow-1">
+                    <strong>SAR Padre Las Casas</strong> (Av. La Paz 100) atiende 24/7 urgencias de baja y mediana complejidad.
+                    Orientación médica gratuita todo el día en <strong>Salud Responde 600 360 7777</strong>.
+                </p>
+                <a href="tel:6003607777" class="btn btn-outline-danger w-100" style="min-height:48px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;">
+                    <i class="bi bi-telephone-fill"></i>Llamar 600 360 7777
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 
-<h2 class="h4 fw-bold mb-3">Cartera de Prestaciones por Establecimiento</h2>
+<h2 class="h4 fw-bold mb-3"><i class="bi bi-building-check text-primary me-2"></i>Cartera de Prestaciones por Establecimiento</h2>
 <div class="row g-3">
     {% for c in centros %}
-    <div class="col-md-6">
-        <div class="card h-100 shadow-sm"><div class="card-body">
-            <span class="badge text-bg-primary mb-1">{{ c.tipo }} · {{ c.codigo_deis }}</span>
-            <h3 class="h5 fw-bold">{{ c.nombre }}</h3>
-            <p class="small mb-1"><strong>Prestaciones:</strong> {{ c.prestaciones }}</p>
-            <p class="small text-muted mb-0"><strong>Horario:</strong> {{ c.horario }} · <strong>Tel:</strong> {{ c.telefono }}</p>
-        </div></div>
+    <div class="col-md-6" id="{{ c.codigo_deis }}">
+        <div class="card h-100 card-hover">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge text-bg-primary">{{ c.tipo }} · {{ c.codigo_deis }}</span>
+                    <span data-live-status="{% if c.es_urgencia_24h %}24h{% else %}habil{% endif %}" class="badge text-bg-secondary">Horario</span>
+                </div>
+                <h3 class="h5 fw-bold mb-2">{{ c.nombre }}</h3>
+                <p class="small mb-2"><strong>Prestaciones:</strong> {{ c.prestaciones }}</p>
+                <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ c.direccion }} · <i class="bi bi-telephone me-1"></i>{{ c.telefono }}</p>
+                <p class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>{{ c.horario }}</p>
+                {% if c.url_mapa %}
+                <a href="{{ c.url_mapa }}" target="_blank" rel="noopener" class="btn btn-outline-dsm btn-sm" style="min-height: 40px;">
+                    <i class="bi bi-map"></i>Abrir ubicación en Google Maps
+                </a>
+                {% endif %}
+            </div>
+        </div>
     </div>
     {% endfor %}
 </div>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" fill="#FEF2F2"/>
+  <circle cx="145" cy="160" r="64" fill="#DC2626"/>
+  <path d="M98 160 L122 160 L134 132 L152 188 L166 148 L178 160 L194 160" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="248" y="142" font-family="Segoe UI, sans-serif" font-size="22" font-weight="800" fill="#7F1D1D">Horarios y Urgencia SAR</text>
+  <text x="248" y="172" font-family="Segoe UI, sans-serif" font-size="15" fill="#991B1B">Atención continua 24/7</text>
+  <text x="248" y="196" font-family="Segoe UI, sans-serif" font-size="15" fill="#475569">Av. La Paz 100 · Padre Las Casas</text>
+</svg>

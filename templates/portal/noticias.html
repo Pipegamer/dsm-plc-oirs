@@ -1,45 +1,60 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Noticias y Convocatorias · DSM Padre Las Casas{% endblock %}
 {% block content %}
-<h1 class="h3 fw-bold mb-2">Portal de Noticias, Campañas y Convocatorias</h1>
-<p class="text-muted mb-3">Información oficial publicada por la Unidad de Participación y Comunicaciones del DSM Padre Las Casas.</p>
-
-<form method="get" class="card shadow-sm mb-4">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-5">
-            <label class="form-label small fw-semibold">Buscar noticia</label>
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Ej: vacunación, equipamiento, invernadero...">
-        </div>
-        <div class="col-md-5">
-            <label class="form-label small fw-semibold">Categoría</label>
-            <select name="categoria" class="form-select">
-                <option value="">Todas las categorías</option>
-                {% for val, lbl in categorias %}
-                    <option value="{{ val }}" {% if categoria_f == val %}selected{% endif %}>{{ lbl }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-2"><button type="submit" class="btn btn-dsm w-100">Filtrar</button></div>
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <div>
+        <span class="hero-eyebrow mb-2"><i class="bi bi-newspaper"></i>Comunicación Comunitaria</span>
+        <h1 class="h2 fw-bold mb-1" style="color:var(--dsm-navy);">Portal de Noticias, Campañas y Convocatorias</h1>
+        <p class="text-muted mb-0">Actualidad sanitaria, salud intercultural PESPI y concursos públicos del DSM Padre Las Casas.</p>
     </div>
-</form>
+    {% if user.is_authenticated and user.puede_publicar_avisos %}
+        <a href="{% url 'portal:gestion_avisos' %}" class="btn btn-dsm"><i class="bi bi-plus-circle"></i>Publicar Noticia</a>
+    {% endif %}
+</div>
 
-<div class="row g-3">
+<div class="card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center mb-3">
+        {% if categoria_f %}<input type="hidden" name="categoria" value="{{ categoria_f }}">{% endif %}
+        <div class="col-md-9"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por palabra clave (vacunación, equipamiento, invernadero, rondas)..."></div>
+        <div class="col-md-3"><button type="submit" class="btn btn-dsm w-100"><i class="bi bi-search"></i>Buscar</button></div>
+    </form>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'portal:noticias' %}{% if q %}?q={{ q }}{% endif %}" class="category-pill {% if not categoria_f %}active{% endif %}">Todas</a>
+        {% for val, lbl in categorias %}
+            <a href="{% url 'portal:noticias' %}?categoria={{ val }}{% if q %}&q={{ q }}{% endif %}" class="category-pill {% if categoria_f == val %}active{% endif %}">{{ lbl }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row g-4">
     {% for n in noticias %}
     <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body d-flex flex-column">
-                <span class="badge text-bg-primary align-self-start mb-2">{{ n.get_categoria_display }}</span>
-                <h2 class="h5 fw-bold">{{ n.titulo }}</h2>
-                <p class="text-muted small flex-grow-1">{{ n.resumen }}</p>
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
-                    <span class="text-secondary">{{ n.fecha_publicacion|date:"d/m/Y" }}</span>
-                    <a href="{% url 'portal:noticia_detalle' n.pk %}" class="fw-semibold text-decoration-none">Leer completa →</a>
+        <article class="card h-100 card-hover overflow-hidden">
+            {% if n.categoria == 'INTERCULTURALIDAD' %}
+                <img src="{% static 'img/news-intercultural.svg' %}" class="news-cover" alt="{{ n.titulo }}">
+            {% elif n.categoria == 'CAMPANA' %}
+                <img src="{% static 'img/news-campana.svg' %}" class="news-cover" alt="{{ n.titulo }}">
+            {% elif n.categoria == 'HORARIOS' %}
+                <img src="{% static 'img/news-urgencia.svg' %}" class="news-cover" alt="{{ n.titulo }}">
+            {% elif n.categoria == 'CONCURSOS' %}
+                <img src="{% static 'img/news-concursos.svg' %}" class="news-cover" alt="{{ n.titulo }}">
+            {% else %}
+                <img src="{% static 'img/news-comunidad.svg' %}" class="news-cover" alt="{{ n.titulo }}">
+            {% endif %}
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge text-bg-primary">{{ n.get_categoria_display }}</span>
+                    <span class="small text-muted">{{ n.fecha_publicacion|date:"d/m/Y" }}</span>
                 </div>
+                <h2 class="h5 fw-bold mb-2">{{ n.titulo }}</h2>
+                <p class="text-muted small flex-grow-1 mb-3">{{ n.resumen }}</p>
+                <a href="{% url 'portal:noticia_detalle' n.pk %}" class="btn btn-outline-dsm btn-sm align-self-start" style="min-height:40px;">Leer completa →</a>
             </div>
-        </div>
+        </article>
     </div>
     {% empty %}
-    <div class="col-12"><div class="alert alert-info">No hay noticias que coincidan con el filtro aplicado.</div></div>
+    <div class="col-12"><div class="alert alert-info">No encontramos noticias con el filtro aplicado.</div></div>
     {% endfor %}
 </div>
 {% endblock %}
