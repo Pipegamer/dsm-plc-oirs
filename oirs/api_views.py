@@ -1,9 +1,11 @@
 import json
-from datetime import timedelta
+import uuid
+from datetime import datetime, timedelta, timezone as dt_timezone
 
+import jwt
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.exceptions import PermissionDenied
-from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import transaction
 from django.http import JsonResponse
 from django.utils import timezone
@@ -25,10 +27,11 @@ from .services import (
     validar_rut,
 )
 
-TOKEN_TTL_SECONDS = 900
+JWT_ALGORITHM = "HS256"
+ACCESS_TTL_SECONDS = 900       # 15 minutos (Politica 7.2)
+REFRESH_TTL_SECONDS = 86400    # 24 horas
 MAX_INTENTOS_FALLIDOS = 5
 MINUTOS_BLOQUEO = 15
-_signer = TimestampSigner(salt="dsm-plc-api-token")
 
 
 def _parse_json(request):
@@ -38,15 +41,43 @@ def _parse_json(request):
         return None
 
 
+def _emitir_jwt(user: Usuario, token_type: str, ttl_seconds: int) -> str:
+    ahora = datetime.now(dt_timezone.utc)
+    payload = {
+        "token_type": token_type,
+        "jti": uuid.uuid4().hex,
+        "iat": ahora,
+        "exp": ahora + timedelta(seconds=ttl_seconds),
+        "user_id": user.pk,
+        "username": user.username,
+        "rol": user.rol,
+        "establecimiento_id": user.establecimiento_id,
+    }
+    return jwt.encode(payload, settings.SECRET_KEY, algorithm=JWT_ALGORITHM)
+
+
+def _decodificar_jwt(token: str, expected_type: str = "access"):
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        if payload.get("token_type") != expected_type:
+            return None
+        return payload
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
+        return None
+
+
 def _autenticar_api(request):
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):
         token = auth[7:].strip()
-        try:
-            user_id = _signer.unsign(token, max_age=TOKEN_TTL_SECONDS)
-            return Usuario.objects.select_related("establecimiento").filter(pk=int(user_id), is_active=True).first()
-        except (BadSignature, SignatureExpired, ValueError):
+        payload = _decodificar_jwt(token, expected_type="access")
+        if not payload:
             return None
+        return (
+            Usuario.objects.select_related("establecimiento")
+            .filter(pk=payload.get("user_id"), is_active=True)
+            .first()
+        )
     if request.user.is_authenticated:
         return request.user
     return None
@@ -83,16 +114,41 @@ def api_login(request):
         user.bloqueado_hasta = None
         user.save(update_fields=["intentos_fallidos", "bloqueado_hasta"])
 
-    token = _signer.sign(str(user.pk))
+    access = _emitir_jwt(user, "access", ACCESS_TTL_SECONDS)
+    refresh = _emitir_jwt(user, "refresh", REFRESH_TTL_SECONDS)
     return JsonResponse(
         {
-            "access_token": token,
+            "access": access,
+            "refresh": refresh,
+            "access_token": access,
             "token_type": "Bearer",
-            "expires_in": TOKEN_TTL_SECONDS,
+            "expires_in": ACCESS_TTL_SECONDS,
             "username": user.username,
             "rol": user.rol,
             "establecimiento_id": user.establecimiento_id,
         },
+        status=200,
+    )
+
+
+@csrf_exempt
+@require_POST
+def api_refresh(request):
+    data = _parse_json(request)
+    if data is None or not data.get("refresh"):
+        return JsonResponse({"error": "Debe enviar el campo 'refresh'."}, status=400)
+
+    payload = _decodificar_jwt(data["refresh"], expected_type="refresh")
+    if not payload:
+        return JsonResponse({"error": "Refresh token inválido o expirado."}, status=401)
+
+    user = Usuario.objects.filter(pk=payload.get("user_id"), is_active=True).first()
+    if not user:
+        return JsonResponse({"error": "Usuario no válido."}, status=401)
+
+    nuevo_access = _emitir_jwt(user, "access", ACCESS_TTL_SECONDS)
+    return JsonResponse(
+        {"access": nuevo_access, "access_token": nuevo_access, "token_type": "Bearer", "expires_in": ACCESS_TTL_SECONDS},
         status=200,
     )
 
@@ -211,7 +267,7 @@ def api_consultar_folio(request, folio):
 def api_detalle_expediente(request, pk):
     user = _autenticar_api(request)
     if user is None:
-        return JsonResponse({"error": "Token Bearer o sesión válida requerida."}, status=401)
+        return JsonResponse({"error": "Token Bearer JWT o sesión válida requerida."}, status=401)
 
     solicitud = (
         SolicitudOIRS.objects.select_related("solicitante", "establecimiento", "categoria")
@@ -290,7 +346,7 @@ def api_registrar_encuesta(request):
 def api_dashboard_metricas(request):
     user = _autenticar_api(request)
     if user is None:
-        return JsonResponse({"error": "Autenticación requerida."}, status=401)
+        return JsonResponse({"error": "Autenticación JWT requerida."}, status=401)
 
     try:
         verificar_acceso_oirs(user)

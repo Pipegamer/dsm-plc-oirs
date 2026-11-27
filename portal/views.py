@@ -1,3 +1,6 @@
+import uuid
+from pathlib import Path
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -5,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from oirs.models import Establecimiento
 from .models import AvisoSalud
+
+EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def _buscar_centros_por_sector(query: str):
@@ -21,7 +26,6 @@ def _buscar_centros_por_sector(query: str):
 
 def home(request):
     centros = Establecimiento.objects.filter(activo=True)
-    # Solo 3 avisos/campañas urgentes más recientes en portada
     avisos = AvisoSalud.objects.filter(activo=True)[:3]
     sector_q = request.GET.get("sector", "").strip()
     resultados_sector = _buscar_centros_por_sector(sector_q) if sector_q else []
@@ -48,23 +52,14 @@ def noticias_lista(request):
     return render(
         request,
         "portal/noticias.html",
-        {
-            "noticias": qs,
-            "categorias": AvisoSalud.CATEGORIAS,
-            "categoria_f": categoria_f,
-            "q": q,
-        },
+        {"noticias": qs, "categorias": AvisoSalud.CATEGORIAS, "categoria_f": categoria_f, "q": q},
     )
 
 
 def noticia_detalle(request, pk):
     noticia = get_object_or_404(AvisoSalud.objects.select_related("publicado_por"), pk=pk, activo=True)
     relacionadas = AvisoSalud.objects.filter(activo=True).exclude(pk=pk)[:3]
-    return render(
-        request,
-        "portal/noticia_detalle.html",
-        {"noticia": noticia, "relacionadas": relacionadas},
-    )
+    return render(request, "portal/noticia_detalle.html", {"noticia": noticia, "relacionadas": relacionadas})
 
 
 def programas_tramites(request):
@@ -101,6 +96,22 @@ def gestion_avisos(request):
             resumen = request.POST.get("resumen", "").strip()
             contenido = request.POST.get("contenido", "").strip()
             destacado = request.POST.get("destacado") == "on"
+            imagen_local = ""
+
+            archivo = request.FILES.get("imagen")
+            if archivo:
+                ext = Path(archivo.name).suffix.lower()
+                if ext not in EXTENSIONES_IMAGEN:
+                    messages.error(request, "Formato de imagen no permitido. Usa JPG, PNG o WEBP.")
+                    return redirect("portal:gestion_avisos")
+                destino_dir = Path(settings.BASE_DIR) / "static" / "img" / "noticias"
+                destino_dir.mkdir(parents=True, exist_ok=True)
+                nombre_archivo = f"upload_{uuid.uuid4().hex[:10]}{ext}"
+                with open(destino_dir / nombre_archivo, "wb") as f:
+                    for chunk in archivo.chunks():
+                        f.write(chunk)
+                imagen_local = f"img/noticias/{nombre_archivo}"
+
             if len(titulo) < 5 or len(resumen) < 10 or len(contenido) < 10:
                 messages.error(request, "Complete título, resumen y contenido (mínimo 10 caracteres).")
             else:
@@ -109,6 +120,7 @@ def gestion_avisos(request):
                     categoria=categoria,
                     resumen=resumen,
                     contenido=contenido,
+                    imagen_local=imagen_local,
                     destacado=destacado,
                     publicado_por=request.user,
                 )

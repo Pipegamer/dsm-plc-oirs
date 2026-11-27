@@ -31,7 +31,9 @@
     {% for n in noticias %}
     <div class="col-md-6 col-lg-4">
         <article class="card h-100 card-hover overflow-hidden">
-            {% if n.categoria == 'INTERCULTURALIDAD' %}
+            {% if n.imagen_local %}
+                <img src="{% static n.imagen_local %}" class="news-cover" alt="{{ n.titulo }}">
+            {% elif n.categoria == 'INTERCULTURALIDAD' %}
                 <img src="{% static 'img/news-intercultural.svg' %}" class="news-cover" alt="{{ n.titulo }}">
             {% elif n.categoria == 'CAMPANA' %}
                 <img src="{% static 'img/news-campana.svg' %}" class="news-cover" alt="{{ n.titulo }}">

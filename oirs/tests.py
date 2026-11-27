@@ -403,3 +403,52 @@ class PruebasBrechasPasoATest(DsmBaseTestCase):
         self.client.force_login(self.u_dsm)
         r_dash = self.client.get(reverse("satisfaccion:dashboard"), {"desde": "2026-01-01", "hasta": "2026-12-31"})
         self.assertEqual(r_dash.status_code, 200)
+
+class PruebasJwtYErroresSegurosTest(DsmBaseTestCase):
+    def test_cp13_jwt_rfc7519_claims_y_refresh(self):
+        """CP-13: Login API emite JWT estandar HS256 con claims RBAC/RLS y soporta refresh."""
+        import jwt
+        from django.conf import settings
+
+        res = self.client.post(
+            reverse("api:login"),
+            data=json.dumps({"username": "oirs.colinas", "password": "PassCol2026!"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertIn("access", body)
+        self.assertIn("refresh", body)
+        self.assertEqual(len(body["access"].split(".")), 3)
+
+        payload = jwt.decode(body["access"], settings.SECRET_KEY, algorithms=["HS256"])
+        self.assertEqual(payload["rol"], "OIRS_CESFAM")
+        self.assertEqual(payload["establecimiento_id"], self.colinas.pk)
+        self.assertEqual(payload["token_type"], "access")
+
+        # Renovacion con refresh token
+        ref = self.client.post(
+            reverse("api:refresh"),
+            data=json.dumps({"refresh": body["refresh"]}),
+            content_type="application/json",
+        )
+        self.assertEqual(ref.status_code, 200)
+        self.assertEqual(len(ref.json()["access"].split(".")), 3)
+
+        # Token manipulado es rechazado con HTTP 401
+        bad = self.client.get(
+            reverse("api:dashboard_metricas"),
+            HTTP_AUTHORIZATION="Bearer token.manipulado.invalido",
+        )
+        self.assertEqual(bad.status_code, 401)
+
+    def test_cp14_paginas_404_personalizadas_sin_fuga_de_rutas(self):
+        """CP-14: Rutas invalidas devuelven 404 institucional en web y JSON en API sin exponer URLconf."""
+        r_web = self.client.get("/lkjsdla-ruta-inexistente/")
+        self.assertEqual(r_web.status_code, 404)
+        self.assertContains(r_web, "No encontramos la p", status_code=404)
+        self.assertNotContains(r_web, "Using the URLconf defined in", status_code=404)
+
+        r_api = self.client.get("/api/ruta-inexistente/")
+        self.assertEqual(r_api.status_code, 404)
+        self.assertEqual(r_api.json()["codigo"], 404)

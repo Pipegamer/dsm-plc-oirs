@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Página no encontrada (404) · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-8">
+        <div class="card p-4 p-lg-5 text-center shadow-sm">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary" style="width:84px;height:84px;font-size:2.4rem;">
+                <i class="bi bi-signpost-split-fill"></i>
+            </div>
+            <span class="badge text-bg-light border text-primary align-self-center mb-2 px-3 py-2">Error 404 · Ruta no encontrada</span>
+            <h1 class="h2 fw-bold mb-2" style="color:var(--dsm-navy);">No encontramos la página que buscas</h1>
+            <p class="text-muted mb-3">
+                La dirección <code>{{ ruta_invalida|default:request.path }}</code> no existe o fue movida dentro del portal del
+                Departamento de Salud Municipal de Padre Las Casas.
+            </p>
+            <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
+                <a href="{% url 'portal:home' %}" class="btn btn-dsm"><i class="bi bi-house-door"></i>Volver al Inicio</a>
+                <a href="{% url 'oirs:crear' %}" class="btn btn-salud"><i class="bi bi-file-earmark-plus"></i>Ingresar Solicitud OIRS</a>
+                <a href="{% url 'oirs:consultar' %}" class="btn btn-outline-dsm"><i class="bi bi-search"></i>Consultar Folio</a>
+                <a href="{% url 'portal:noticias' %}" class="btn btn-outline-secondary d-inline-flex align-items-center" style="min-height:46px;border-radius:9px;">Ver Noticias</a>
+            </div>
+            <div class="mt-4 pt-3 border-top small text-muted">
+                ¿Necesitas orientación médica urgente? Llama gratis 24/7 a <strong>Salud Responde 600 360 7777</strong> o <strong>SAMU 131</strong>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

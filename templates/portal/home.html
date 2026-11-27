@@ -30,7 +30,7 @@
         <div class="col-lg-5">
             <div class="hero-visual-wrap">
                 <img src="{% static 'img/hero-dsm.jpg' %}" alt="Red de Salud Municipal Padre Las Casas"
-                     onerror="this.onerror=null;this.src='{% static 'img/hero-araucania.svg' %}';">
+                     onerror="this.onerror=null;this.style.objectFit='contain';this.style.background='#DCEBFA';this.src='{% static 'img/hero-araucania.svg' %}';">
             </div>
         </div>
     </div>
@@ -121,7 +121,9 @@
         {% for a in avisos %}
         <div class="col-md-4">
             <article class="card h-100 card-hover overflow-hidden">
-                {% if a.categoria == 'INTERCULTURALIDAD' %}
+                {% if a.imagen_local %}
+                    <img src="{% static a.imagen_local %}" class="news-cover" alt="{{ a.titulo }}">
+                {% elif a.categoria == 'INTERCULTURALIDAD' %}
                     <img src="{% static 'img/news-intercultural.svg' %}" class="news-cover" alt="{{ a.titulo }}">
                 {% elif a.categoria == 'CAMPANA' %}
                     <img src="{% static 'img/news-campana.svg' %}" class="news-cover" alt="{{ a.titulo }}">

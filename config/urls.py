@@ -9,3 +9,6 @@ urlpatterns = [
     path("oirs/", include("oirs.urls")),
     path("satisfaccion/", include("satisfaccion.urls")),
 ]
+
+handler404 = "config.error_views.error_404"
+handler500 = "config.error_views.error_500"

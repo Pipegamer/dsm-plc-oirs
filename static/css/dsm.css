@@ -89,8 +89,8 @@ main { flex: 1; }
     border-bottom: 1px solid var(--dsm-border);
 }
 .brand-crest {
-    width: 44px; height: 44px; border-radius: 10px;
-    background: var(--dsm-navy); color: #FFFFFF;
+    width: 48px; height: 48px; border-radius: 10px;
+    background: #FFFFFF; border: 1px solid var(--dsm-border); padding: 3px; color: var(--dsm-navy);
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 1.3rem; flex-shrink: 0; overflow: hidden;
 }

@@ -1,0 +1,14 @@
+[Unit]
+Description=Gunicorn WSGI daemon para Sistema OIRS DSM Padre Las Casas
+After=network.target postgresql.service mongod.service
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/dsm-plc-oirs
+EnvironmentFile=/var/www/dsm-plc-oirs/.env
+ExecStart=/var/www/dsm-plc-oirs/venv/bin/gunicorn --workers 3 --timeout 60 --bind unix:/var/www/dsm-plc-oirs/dsm_oirs.sock config.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
