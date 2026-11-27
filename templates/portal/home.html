@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-white border shadow-sm">
+    <h1 class="fw-bold mb-2">Portal de Atención Ciudadana y Satisfacción</h1>
+    <p class="lead text-secondary mb-4">
+        Red de Salud Municipal de Padre Las Casas. Ingresa requerimientos formales OIRS (plazo legal 15 días hábiles)
+        o evalúa tu atención de forma 100% anónima.
+    </p>
+    <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'oirs:crear' %}" class="btn btn-dsm px-4 d-flex align-items-center">Ingresar Solicitud OIRS</a>
+        <a href="{% url 'satisfaccion:totem' %}" class="btn btn-salud px-4 d-flex align-items-center">Evaluar Atención (Anónimo)</a>
+        <a href="{% url 'oirs:consultar' %}" class="btn btn-outline-dark px-4 d-flex align-items-center">Consultar Estado por Folio</a>
+    </div>
+</div>
+
+<h2 class="h4 fw-bold mb-3">Red Asistencial Comunal (cargada desde PostgreSQL)</h2>
+<div class="row g-3">
+    {% for c in centros %}
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <span class="badge text-bg-primary mb-2">{{ c.tipo }} · {{ c.codigo_deis }}</span>
+                <h3 class="h5 card-title fw-bold">{{ c.nombre }}</h3>
+                <p class="card-text text-muted mb-0">{{ c.direccion }}</p>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-warning">No hay establecimientos cargados.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}
