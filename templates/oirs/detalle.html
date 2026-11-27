@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Expediente {{ solicitud.folio }} · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <a href="{% url 'oirs:panel' %}" class="text-decoration-none small">← Volver al panel</a>
+        <h1 class="h3 fw-bold mb-0">Expediente {{ solicitud.folio }}</h1>
+    </div>
+    <span class="badge text-bg-primary fs-6">{{ solicitud.get_estado_actual_display }} · {{ semaforo.etiqueta }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 fw-bold border-bottom pb-2">Antecedentes del Requerimiento</h2>
+                <p class="mb-1"><strong>Tipo:</strong> {{ solicitud.get_tipo_solicitud_display }} · <strong>Canal:</strong> {{ solicitud.get_canal_ingreso_display }}</p>
+                <p class="mb-1"><strong>Establecimiento:</strong> {{ solicitud.establecimiento.nombre }}</p>
+                <p class="mb-1"><strong>Causal:</strong> {{ solicitud.categoria.nombre_causal }}</p>
+                <p class="mb-1"><strong>Solicitante:</strong> {{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }} ({{ solicitud.solicitante.rut }})</p>
+                <p class="mb-3"><strong>Contacto:</strong> {{ solicitud.solicitante.email|default:"Sin email" }} · {{ solicitud.solicitante.telefono|default:"Sin teléfono" }}</p>
+                <p class="mb-1"><strong>Descripción de hechos:</strong></p>
+                <div class="p-3 bg-light rounded border mb-3">{{ solicitud.descripcion_hechos }}</div>
+                {% if solicitud.peticion_concreta %}
+                <p class="mb-1"><strong>Petición concreta:</strong></p>
+                <div class="p-3 bg-light rounded border">{{ solicitud.peticion_concreta }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 fw-bold border-bottom pb-2">Bitácora de Auditoría (historial_estado)</h2>
+                <ul class="list-group list-group-flush">
+                    {% for h in historial %}
+                    <li class="list-group-item px-0">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ h.estado_anterior }} → {{ h.estado_nuevo }}</strong>
+                            <small class="text-muted">{{ h.fecha_cambio|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <div class="small">{{ h.observaciones }}</div>
+                        <div class="small text-muted">Responsable: {{ h.usuario.username|default:"Ciudadano (Web)" }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 fw-bold border-bottom pb-2">Actualizar Estado / Reclasificar</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="actualizar">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ form_estado.estado_nuevo.label }}</label>
+                        {{ form_estado.estado_nuevo }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ form_estado.categoria.label }}</label>
+                        {{ form_estado.categoria }}
+                    </div>
+                    {% if user.tiene_alcance_comunal %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ form_estado.establecimiento.label }}</label>
+                        {{ form_estado.establecimiento }}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ form_estado.observaciones.label }}</label>
+                        {{ form_estado.observaciones }}
+                    </div>
+                    <button type="submit" class="btn btn-dsm w-100">Guardar Cambio y Auditar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-success shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 fw-bold text-success border-bottom pb-2">Emitir Respuesta Oficial</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="responder">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ form_respuesta.texto_respuesta.label }}</label>
+                        {{ form_respuesta.texto_respuesta }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form_respuesta.cerrar_caso }}
+                        <label class="form-check-label small">{{ form_respuesta.cerrar_caso.label }}</label>
+                    </div>
+                    <button type="submit" class="btn btn-salud w-100">Emitir Resolución Oficial</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

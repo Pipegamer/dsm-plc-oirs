@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Ingresar Solicitud OIRS · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="badge text-bg-primary mb-1">Ley N° 20.584 · Plazo Legal 15 Días Hábiles</span>
+                        <h1 class="h3 fw-bold mb-0">Formulario de Solicitud Ciudadana OIRS</h1>
+                    </div>
+                    {% if es_funcionario %}
+                        <span class="badge text-bg-warning text-dark">Modo Digitación Asistida (Funcionario)</span>
+                    {% endif %}
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    <strong>Revise los campos marcados:</strong> no se registró la solicitud hasta corregir los errores.
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <h2 class="h5 fw-bold border-bottom pb-2 mb-3">1. Clasificación del Requerimiento</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.tipo_solicitud.label }} *</label>
+                            {{ form.tipo_solicitud }}
+                            <div class="text-danger small">{{ form.tipo_solicitud.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.establecimiento.label }} *</label>
+                            {{ form.establecimiento }}
+                            <div class="text-danger small">{{ form.establecimiento.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.categoria.label }} *</label>
+                            {{ form.categoria }}
+                            <div class="text-danger small">{{ form.categoria.errors }}</div>
+                        </div>
+                        {% if es_funcionario %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.canal_ingreso.label }}</label>
+                            {{ form.canal_ingreso }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="h5 fw-bold border-bottom pb-2 mb-3">2. Identificación del Solicitante</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.rut.label }} *</label>
+                            {{ form.rut }}
+                            <div class="text-danger small">{{ form.rut.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.nombres.label }} *</label>
+                            {{ form.nombres }}
+                            <div class="text-danger small">{{ form.nombres.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.apellidos.label }} *</label>
+                            {{ form.apellidos }}
+                            <div class="text-danger small">{{ form.apellidos.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            <div class="text-danger small">{{ form.email.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.telefono.label }}</label>
+                            {{ form.telefono }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.direccion.label }}</label>
+                            {{ form.direccion }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                {{ form.pueblo_originario }}
+                                <label class="form-check-label">{{ form.pueblo_originario.label }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                {{ form.es_prais }}
+                                <label class="form-check-label">{{ form.es_prais.label }}</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="h5 fw-bold border-bottom pb-2 mb-3">3. Detalle de los Hechos</h2>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.descripcion_hechos.label }} *</label>
+                        {{ form.descripcion_hechos }}
+                        <div class="text-danger small">{{ form.descripcion_hechos.errors }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.peticion_concreta.label }}</label>
+                        {{ form.peticion_concreta }}
+                    </div>
+                    <div class="form-check mb-4">
+                        {{ form.autoriza_notificacion_email }}
+                        <label class="form-check-label fw-semibold">{{ form.autoriza_notificacion_email.label }}</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dsm px-4">Registrar Solicitud y Generar Folio</button>
+                        <a href="{% url 'portal:home' %}" class="btn btn-outline-secondary d-flex align-items-center">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

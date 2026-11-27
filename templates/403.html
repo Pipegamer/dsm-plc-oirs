@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Acceso Denegado (403) · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4 text-center">
+                <span class="badge text-bg-danger fs-6 mb-2">HTTP 403 · Forbidden</span>
+                <h1 class="h3 fw-bold text-danger">Acceso Restringido por Seguridad (RLS)</h1>
+                <p class="text-secondary mt-3">{{ mensaje|default:"No tiene permisos para acceder a este expediente." }}</p>
+                <a href="{% url 'oirs:panel' %}" class="btn btn-dsm mt-2">Volver a mi bandeja</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Consultar Estado por Folio · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="h3 fw-bold mb-2">Consulta Pública de Estado OIRS</h1>
+                <p class="text-muted">Ingrese su número de folio (ej: <code>OIRS-2026-PLC-0001</code>) para revisar el avance real.</p>
+                <form method="get" class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text" name="folio" value="{{ folio_q }}" class="form-control form-control-lg" placeholder="OIRS-2026-PLC-0001" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-dsm w-100 h-100">Buscar Folio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if buscado and not solicitud %}
+            <div class="alert alert-warning">No se encontró ninguna solicitud registrada con el folio <strong>{{ folio_q }}</strong>.</div>
+        {% endif %}
+
+        {% if solicitud %}
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h2 class="h4 fw-bold mb-0">{{ solicitud.folio }}</h2>
+                    <span class="badge text-bg-primary fs-6">{{ solicitud.get_estado_actual_display }}</span>
+                </div>
+                <p class="mb-1"><strong>Establecimiento:</strong> {{ solicitud.establecimiento.nombre }}</p>
+                <p class="mb-1"><strong>Tipo / Causal:</strong> {{ solicitud.get_tipo_solicitud_display }} · {{ solicitud.categoria.nombre_causal }}</p>
+                <p class="mb-3"><strong>Fecha límite legal (Ley 20.584):</strong> {{ solicitud.fecha_vencimiento_legal|date:"d/m/Y" }} ({{ semaforo.etiqueta }})</p>
+
+                {% if respuesta %}
+                <div class="alert alert-success">
+                    <h3 class="h6 fw-bold">Resolución Oficial ({{ respuesta.fecha_envio|date:"d/m/Y H:i" }})</h3>
+                    <p class="mb-0">{{ respuesta.texto_respuesta }}</p>
+                </div>
+                {% endif %}
+
+                <h3 class="h6 fw-bold mt-4">Historial de Trazabilidad</h3>
+                <ul class="list-group">
+                    {% for h in solicitud.historial.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ h.estado_anterior }} → {{ h.estado_nuevo }}</strong>
+                            <div class="small text-muted">{{ h.observaciones }}</div>
+                        </div>
+                        <span class="badge text-bg-light text-dark">{{ h.fecha_cambio|date:"d/m/Y H:i" }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

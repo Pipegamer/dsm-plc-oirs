@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Híbrido SQL + NoSQL · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <span class="badge text-bg-primary mb-1">Integración Políglota · PostgreSQL + MongoDB</span>
+        <h1 class="h3 fw-bold mb-0">Tablero Gerencial OIRS y Satisfacción Usuaria</h1>
+        <p class="text-muted small mb-0">
+            Cruce automático por <code>codigo_deis</code> respetando alcance RBAC/RLS del usuario <strong>{{ user.username }}</strong>.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'oirs:panel' %}" class="btn btn-outline-primary d-flex align-items-center">Ir a Bandeja OIRS</a>
+        <a href="{% url 'satisfaccion:totem' %}" class="btn btn-salud d-flex align-items-center">Abrir Modo Tótem</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <div class="small text-muted">Solicitudes Formales OIRS (PostgreSQL)</div>
+                <div class="display-6 fw-bold text-primary">{{ total_oirs }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-success">
+            <div class="card-body">
+                <div class="small text-muted">Encuestas Anónimas Recibidas (MongoDB)</div>
+                <div class="display-6 fw-bold text-success">{{ total_encuestas }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-info">
+            <div class="card-body">
+                <div class="small text-muted">Satisfacción Global Promedio (Escala 1–5)</div>
+                <div class="display-6 fw-bold text-dark">
+                    {% if promedio_global %}{{ promedio_global }} / 5.0{% else %}Sin datos{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">
+        Correlación por Establecimiento: Reclamos Formales (SQL) vs. Percepción Anónima (NoSQL)
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Establecimiento (DEIS)</th>
+                    <th class="text-center">Casos OIRS</th>
+                    <th class="text-center">Encuestas</th>
+                    <th class="text-center">Trato</th>
+                    <th class="text-center">Espera</th>
+                    <th class="text-center">Claridad</th>
+                    <th class="text-center">Higiene</th>
+                    <th style="min-width: 190px;">Satisfacción Neta</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in consolidado %}
+                <tr>
+                    <td>
+                        <strong>{{ row.nombre }}</strong><br>
+                        <span class="small text-muted">{{ row.tipo }} · {{ row.codigo_deis }}</span>
+                    </td>
+                    <td class="text-center"><span class="badge text-bg-primary fs-6">{{ row.total_oirs }}</span></td>
+                    <td class="text-center fw-semibold">{{ row.total_encuestas }}</td>
+                    <td class="text-center">{{ row.prom_trato }}</td>
+                    <td class="text-center">{{ row.prom_espera }}</td>
+                    <td class="text-center">{{ row.prom_claridad }}</td>
+                    <td class="text-center">{{ row.prom_higiene }}</td>
+                    <td>
+                        {% if row.satisfaccion_neta %}
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 12px;">
+                                    <div class="progress-bar bg-success" style="width: {{ row.pct_barra }}%;"></div>
+                                </div>
+                                <strong class="small">{{ row.satisfaccion_neta }}</strong>
+                            </div>
+                        {% else %}
+                            <span class="text-muted small">Sin encuestas aún</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Distribución Cualitativa de Requerimientos OIRS por Causal</div>
+    <div class="card-body">
+        {% for c in causales %}
+        <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>{{ c.nombre }}</span>
+                <span>{{ c.total }} solicitud(es) ({{ c.porcentaje }}%)</span>
+            </div>
+            <div class="progress" style="height: 14px;">
+                <div class="progress-bar bg-primary" style="width: {{ c.porcentaje }}%;"></div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No hay solicitudes registradas todavía para generar distribución por causal.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
