@@ -1,0 +1,203 @@
+:root {
+    --dsm-azul: #0056B3;
+    --dsm-azul-oscuro: #003A7A;
+    --dsm-salud: #008F80;
+    --dsm-salud-hover: #007367;
+    --dsm-fondo: #F3F6FA;
+    --dsm-texto: #1E293B;
+    --dsm-muted: #526071;
+    --dsm-borde: #E2E8F0;
+    --dsm-verde: #1E7E34;
+    --dsm-amarillo: #B7791F;
+    --dsm-rojo: #BD2130;
+}
+
+body {
+    background-color: var(--dsm-fondo);
+    color: var(--dsm-texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* Navbar institucional */
+.navbar-dsm {
+    background: linear-gradient(90deg, var(--dsm-azul-oscuro) 0%, var(--dsm-azul) 100%);
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.navbar-dsm .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-dsm .nav-link:hover,
+.navbar-dsm .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+/* Botones accesibles (WCAG >= 48px) */
+.btn-dsm {
+    background-color: var(--dsm-azul);
+    border: 1px solid var(--dsm-azul);
+    color: #fff;
+    min-height: 48px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding-inline: 1.25rem;
+    transition: all 0.15s ease;
+}
+
+.btn-dsm:hover {
+    background-color: var(--dsm-azul-oscuro);
+    border-color: var(--dsm-azul-oscuro);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn-salud {
+    background-color: var(--dsm-salud);
+    border: 1px solid var(--dsm-salud);
+    color: #fff;
+    min-height: 48px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding-inline: 1.25rem;
+    transition: all 0.15s ease;
+}
+
+.btn-salud:hover {
+    background-color: var(--dsm-salud-hover);
+    border-color: var(--dsm-salud-hover);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Hero institucional */
+.hero-dsm {
+    background: linear-gradient(135deg, #003A7A 0%, #0056B3 60%, #008F80 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-dsm .hero-pill {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Tarjetas */
+.card {
+    border: 1px solid var(--dsm-borde);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border-color: #B6D4FE;
+}
+
+.kpi-card {
+    border-left: 5px solid var(--dsm-azul);
+}
+.kpi-card.kpi-verde { border-left-color: var(--dsm-verde); }
+.kpi-card.kpi-amarillo { border-left-color: var(--dsm-amarillo); }
+.kpi-card.kpi-rojo { border-left-color: var(--dsm-rojo); }
+.kpi-card.kpi-salud { border-left-color: var(--dsm-salud); }
+
+.icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Tablas y formularios */
+.table thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dsm-muted);
+    background-color: #F8FAFC;
+    border-bottom-width: 1px;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border-color: #CBD5E1;
+    padding: 0.6rem 0.85rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--dsm-azul);
+    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.18);
+}
+
+/* Formulario login Django */
+.auth-form p { margin-bottom: 1rem; }
+.auth-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.35rem;
+    color: var(--dsm-texto);
+}
+.auth-form input[type="text"],
+.auth-form input[type="password"] {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+.auth-form input:focus {
+    outline: none;
+    border-color: var(--dsm-azul);
+    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.18);
+}
+
+/* Impresión limpia de comprobante OIRS */
+@media print {
+    nav, footer, .alert, .d-print-none { display: none !important; }
+    body { background: #ffffff !important; }
+    .card { box-shadow: none !important; border: 1px solid #94A3B8 !important; }
+}

@@ -100,3 +100,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "cuentas:login"
 LOGIN_REDIRECT_URL = "oirs:panel"
 LOGOUT_REDIRECT_URL = "portal:home"
+
+EMAIL_BACKEND = os.getenv(
+    "DJANGO_EMAIL_BACKEND",
+    "django.core.mail.backends.filebased.EmailBackend",
+)
+EMAIL_FILE_PATH = BASE_DIR / "emails_enviados"
+DEFAULT_FROM_EMAIL = "oirs@salud.padrelascasas.cl"

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Buscador de Sectorización · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-2">Buscador Referencial de Sectorización CESFAM</h1>
+<p class="text-muted">Ingresa tu calle, población o comunidad rural para identificar el CESFAM referencial de la red comunal.</p>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-9">
+        <input type="text" name="sector" value="{{ sector_q }}" class="form-control form-control-lg" placeholder="Ej: Las Colinas, Maquehue, Pulmahue, Licanco, Conunhuenu...">
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-dsm w-100 h-100">Buscar</button>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for c in resultados %}
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+            <span class="badge text-bg-primary mb-2">{{ c.color_sector }} · {{ c.codigo_deis }}</span>
+            <h2 class="h5 fw-bold">{{ c.nombre }}</h2>
+            <p class="small mb-1"><strong>Sectores referenciales:</strong> {{ c.sectores_cobertura }}</p>
+            <p class="small text-muted mb-1"><strong>Dirección:</strong> {{ c.direccion }}</p>
+            <p class="small text-muted mb-2"><strong>Horario:</strong> {{ c.horario }} · <strong>Tel:</strong> {{ c.telefono }}</p>
+            {% if c.url_mapa %}<a href="{{ c.url_mapa }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Ver en Google Maps</a>{% endif %}
+        </div></div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-warning">Sin coincidencias para "{{ sector_q }}". Prueba con el nombre del sector o localidad cercana.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

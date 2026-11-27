@@ -1,5 +1,7 @@
 import re
 from datetime import date, timedelta
+from django.conf import settings
+from django.core.mail import send_mail
 from django.db import transaction
 from oirs.models import SolicitudOIRS
 
@@ -46,6 +48,15 @@ def validar_rut(rut: str) -> bool:
     return dv == esperado
 
 
+def obtener_ip_cliente(request) -> str | None:
+    if request is None:
+        return None
+    xff = request.META.get("HTTP_X_FORWARDED_FOR")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR")
+
+
 class BusinessDaysCalculator:
     def __init__(self, feriados=None):
         self.feriados = set(feriados) if feriados is not None else FERIADOS_CHILE_2026
@@ -61,6 +72,17 @@ class BusinessDaysCalculator:
             if self.es_dia_habil(actual):
                 contados += 1
         return actual
+
+    def dias_habiles_entre(self, fecha_inicio: date, fecha_fin: date) -> int:
+        if fecha_fin <= fecha_inicio:
+            return 0
+        actual = fecha_inicio
+        conteo = 0
+        while actual < fecha_fin:
+            actual += timedelta(days=1)
+            if self.es_dia_habil(actual):
+                conteo += 1
+        return conteo
 
     def dias_habiles_restantes(self, fecha_vencimiento: date, hoy: date | None = None) -> int:
         hoy = hoy or date.today()
@@ -101,3 +123,38 @@ def generar_folio_atomico() -> str:
         if ultimo:
             siguiente = int(ultimo.folio.split("-")[-1]) + 1
         return f"{prefijo}{siguiente:04d}"
+
+
+def notificar_ingreso_oirs(solicitud: SolicitudOIRS) -> bool:
+    if not solicitud.autoriza_notificacion_email or not solicitud.solicitante.email:
+        return False
+    asunto = f"[DSM Padre Las Casas] Comprobante OIRS {solicitud.folio}"
+    cuerpo = (
+        f"Estimado/a {solicitud.solicitante.nombres} {solicitud.solicitante.apellidos},\n\n"
+        f"Su requerimiento ({solicitud.get_tipo_solicitud_display()}) ha sido registrado en el "
+        f"Departamento de Salud Municipal de Padre Las Casas.\n"
+        f"- Folio único: {solicitud.folio}\n"
+        f"- Establecimiento: {solicitud.establecimiento.nombre}\n"
+        f"- Causal: {solicitud.categoria.nombre_causal}\n"
+        f"- Fecha límite legal de respuesta (Ley N° 20.584 - 15 días hábiles): "
+        f"{solicitud.fecha_vencimiento_legal.strftime('%d/%m/%Y')}\n\n"
+        f"Puede revisar el avance en cualquier momento usando su folio en el portal institucional.\n"
+    )
+    send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [solicitud.solicitante.email], fail_silently=True)
+    return True
+
+
+def notificar_resolucion_oirs(solicitud: SolicitudOIRS, texto_respuesta: str) -> bool:
+    if not solicitud.autoriza_notificacion_email or not solicitud.solicitante.email:
+        return False
+    asunto = f"[DSM Padre Las Casas] Resolución Oficial Folio {solicitud.folio}"
+    cuerpo = (
+        f"Estimado/a {solicitud.solicitante.nombres} {solicitud.solicitante.apellidos},\n\n"
+        f"Informamos que la Dirección correspondiente ha aprobado la respuesta oficial para su "
+        f"expediente OIRS {solicitud.folio} ({solicitud.establecimiento.nombre}):\n\n"
+        f"{texto_respuesta}\n\n"
+        f"Estado actual: {solicitud.get_estado_actual_display()}.\n"
+        f"Departamento de Salud Municipal de Padre Las Casas · Ley N° 20.584.\n"
+    )
+    send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [solicitud.solicitante.email], fail_silently=True)
+    return True

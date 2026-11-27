@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Avisos · Comunicaciones DSM{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Autogestión de Avisos y Campañas (Comunicaciones)</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-3">Publicar Nuevo Aviso</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="crear">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Título *</label>
+                        <input type="text" name="titulo" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Categoría</label>
+                        <select name="categoria" class="form-select">
+                            {% for val, lbl in categorias %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Resumen breve *</label>
+                        <input type="text" name="resumen" maxlength="280" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Contenido *</label>
+                        <textarea name="contenido" rows="4" class="form-control" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-dsm w-100">Publicar Aviso</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Avisos Registrados</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Título</th><th>Categoría</th><th>Estado</th><th>Acción</th></tr></thead>
+                    <tbody>
+                        {% for a in avisos %}
+                        <tr>
+                            <td><strong>{{ a.titulo }}</strong><div class="small text-muted">{{ a.fecha_publicacion|date:"d/m/Y H:i" }} · {{ a.publicado_por.username }}</div></td>
+                            <td class="small">{{ a.get_categoria_display }}</td>
+                            <td>{% if a.activo %}<span class="badge text-bg-success">Visible</span>{% else %}<span class="badge text-bg-secondary">Oculto</span>{% endif %}</td>
+                            <td>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="toggle">
+                                    <input type="hidden" name="aviso_id" value="{{ a.pk }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">{% if a.activo %}Ocultar{% else %}Activar{% endif %}</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Programas de Salud y Trámites · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Programas de Salud, Trámites e Inscripción APS</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+            <h2 class="h5 fw-bold">Inscripción en CESFAM</h2>
+            <p class="small text-muted">Presenta tu Cédula de Identidad, acreditación FONASA y comprobante de domicilio en el mesón SOME de tu CESFAM correspondiente según tu sector.</p>
+            <a href="{% url 'portal:sectorizacion' %}" class="btn btn-sm btn-outline-primary">Ver qué CESFAM me corresponde</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+            <h2 class="h5 fw-bold">Solicitud de Horas (Telesalud)</h2>
+            <p class="small text-muted">La agenda clínica opera en la plataforma ministerial Telesalud / Rayén Salud. Para evitar duplicidad, accede directamente al canal oficial del MINSAL.</p>
+            <a href="https://telesalud.gob.cl/" target="_blank" rel="noopener" class="btn btn-sm btn-dsm">Ir a Telesalud MINSAL ↗</a>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+            <h2 class="h5 fw-bold">Orientación y Urgencias</h2>
+            <p class="small text-muted">SAR Padre Las Casas (Av. La Paz 100) atiende 24/7. Para orientación médica telefónica gratuita las 24 horas llama a <strong>Salud Responde 600 360 7777</strong>.</p>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h4 fw-bold mb-3">Cartera de Prestaciones por Establecimiento</h2>
+<div class="row g-3">
+    {% for c in centros %}
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm"><div class="card-body">
+            <span class="badge text-bg-primary mb-1">{{ c.tipo }} · {{ c.codigo_deis }}</span>
+            <h3 class="h5 fw-bold">{{ c.nombre }}</h3>
+            <p class="small mb-1"><strong>Prestaciones:</strong> {{ c.prestaciones }}</p>
+            <p class="small text-muted mb-0"><strong>Horario:</strong> {{ c.horario }} · <strong>Tel:</strong> {{ c.telefono }}</p>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -17,6 +17,13 @@ class Establecimiento(models.Model):
     codigo_deis = models.CharField(max_length=20, unique=True)
     direccion = models.CharField(max_length=200)
     tipo = models.CharField(max_length=50, choices=TIPOS)
+    telefono = models.CharField(max_length=40, blank=True, default="")
+    horario = models.CharField(max_length=150, blank=True, default="")
+    es_urgencia_24h = models.BooleanField(default=False)
+    prestaciones = models.TextField(blank=True, default="")
+    sectores_cobertura = models.TextField(blank=True, default="")
+    color_sector = models.CharField(max_length=60, blank=True, default="")
+    url_mapa = models.URLField(max_length=300, blank=True, default="")
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -152,6 +159,7 @@ class HistorialEstado(models.Model):
     estado_anterior = models.CharField(max_length=20)
     estado_nuevo = models.CharField(max_length=20)
     observaciones = models.TextField(blank=True)
+    ip_origen = models.GenericIPAddressField(null=True, blank=True)
     fecha_cambio = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -165,12 +173,25 @@ class RespuestaOficial(models.Model):
         SolicitudOIRS, on_delete=models.CASCADE, db_column="id_solicitud", related_name="respuesta_oficial"
     )
     usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.RESTRICT, db_column="id_usuario"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.RESTRICT,
+        db_column="id_usuario",
+        related_name="respuestas_redactadas",
     )
     texto_respuesta = models.TextField()
     ruta_pdf = models.CharField(max_length=255, blank=True)
     fecha_envio = models.DateTimeField(auto_now_add=True)
     enviado_email = models.BooleanField(default=True)
+    aprobada = models.BooleanField(default=False)
+    aprobada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        db_column="id_usuario_aprobador",
+        related_name="respuestas_aprobadas",
+    )
+    fecha_aprobacion = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "respuesta_oficial"

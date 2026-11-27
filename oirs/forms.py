@@ -71,6 +71,44 @@ class SolicitudOIRSForm(forms.Form):
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
+
+    # Paciente afectado distinto al solicitante (Ley 20.584 / Formulario RSC)
+    es_otro_afectado = forms.BooleanField(
+        label="El paciente afectado es una persona distinta al solicitante",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input", "id": "chk-otro-afectado"}),
+    )
+    afectado_rut = forms.CharField(
+        label="RUT del paciente afectado",
+        max_length=15,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: 11111111-1"}),
+    )
+    afectado_nombres = forms.CharField(
+        label="Nombres del afectado",
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    afectado_apellidos = forms.CharField(
+        label="Apellidos del afectado",
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    afectado_prevision = forms.ChoiceField(
+        label="Previsión de salud",
+        required=False,
+        choices=[("", "Seleccione..."), ("FONASA", "FONASA"), ("ISAPRE", "ISAPRE"), ("PRAIS", "PRAIS"), ("OTRA", "Otra")],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    afectado_relacion = forms.CharField(
+        label="Relación con el solicitante",
+        max_length=50,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: Madre, Hijo/a, Tutor legal"}),
+    )
+
     autoriza_notificacion_email = forms.BooleanField(
         label="Autorizo recibir la respuesta oficial por correo electrónico (Ley N° 20.584)",
         required=False,
@@ -80,7 +118,7 @@ class SolicitudOIRSForm(forms.Form):
     descripcion_hechos = forms.CharField(
         label="Descripción de los hechos",
         min_length=10,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Describa lo ocurrido con el mayor detalle posible..."}),
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 4}),
     )
     peticion_concreta = forms.CharField(
         label="Petición concreta (opcional)",
@@ -101,6 +139,19 @@ class SolicitudOIRSForm(forms.Form):
         autoriza = cleaned.get("autoriza_notificacion_email")
         if canal == "WEB" and autoriza and not email:
             self.add_error("email", "Debe ingresar un correo electrónico si autoriza notificación digital.")
+
+        if cleaned.get("es_otro_afectado"):
+            rut_af = cleaned.get("afectado_rut", "")
+            if not validar_rut(rut_af):
+                self.add_error("afectado_rut", "RUT del afectado inválido (regla Módulo 11).")
+            else:
+                cleaned["afectado_rut"] = normalizar_rut(rut_af)
+            if not cleaned.get("afectado_nombres"):
+                self.add_error("afectado_nombres", "Ingrese los nombres del paciente afectado.")
+            if not cleaned.get("afectado_apellidos"):
+                self.add_error("afectado_apellidos", "Ingrese los apellidos del paciente afectado.")
+            if not cleaned.get("afectado_relacion"):
+                self.add_error("afectado_relacion", "Indique la relación entre solicitante y afectado.")
         return cleaned
 
 
@@ -124,18 +175,18 @@ class ActualizarExpedienteForm(forms.Form):
     observaciones = forms.CharField(
         label="Observación de trazabilidad (obligatoria)",
         min_length=5,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Motivo del cambio de estado o derivación..."}),
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
     )
 
 
 class RespuestaOficialForm(forms.Form):
     texto_respuesta = forms.CharField(
-        label="Resolución / Respuesta oficial",
+        label="Propuesta / Resolución oficial",
         min_length=15,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 5, "placeholder": "Redacte la respuesta formal para el ciudadano..."}),
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 5}),
     )
     cerrar_caso = forms.BooleanField(
-        label="Marcar expediente inmediatamente como CERRADO tras emitir respuesta",
+        label="Al aprobar, cerrar definitivamente el expediente (estado CERRADO)",
         required=False,
         initial=True,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),

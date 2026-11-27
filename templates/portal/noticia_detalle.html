@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ noticia.titulo }} · DSM Padre Las Casas{% endblock %}
+{% block content %}
+<a href="{% url 'portal:noticias' %}" class="text-decoration-none small">← Volver a Noticias</a>
+<div class="card shadow-sm mt-2 mb-4">
+    <div class="card-body p-4">
+        <span class="badge text-bg-primary mb-2">{{ noticia.get_categoria_display }}</span>
+        <h1 class="h3 fw-bold">{{ noticia.titulo }}</h1>
+        <p class="text-muted small">Publicado el {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }} por {{ noticia.publicado_por.get_rol_display }}</p>
+        <p class="lead">{{ noticia.resumen }}</p>
+        <hr>
+        <p style="white-space: pre-line;">{{ noticia.contenido }}</p>
+    </div>
+</div>
+{% endblock %}

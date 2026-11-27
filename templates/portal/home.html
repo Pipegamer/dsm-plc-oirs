@@ -1,32 +1,88 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="p-4 p-md-5 mb-4 rounded-3 bg-white border shadow-sm">
-    <h1 class="fw-bold mb-2">Portal de Atención Ciudadana y Satisfacción</h1>
+    <h1 class="fw-bold mb-2">Portal de Salud Municipal de Padre Las Casas</h1>
     <p class="lead text-secondary mb-4">
-        Red de Salud Municipal de Padre Las Casas. Ingresa requerimientos formales OIRS (plazo legal 15 días hábiles)
-        o evalúa tu atención de forma 100% anónima.
+        Accede a información de centros asistenciales, programas de salud, requerimientos ciudadanos OIRS (plazo legal 15 días hábiles)
+        y evaluación anónima de satisfacción usuaria.
     </p>
-    <div class="d-flex flex-wrap gap-3">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'oirs:crear' %}" class="btn btn-dsm px-4 d-flex align-items-center">Ingresar Solicitud OIRS</a>
-        <a href="{% url 'satisfaccion:totem' %}" class="btn btn-salud px-4 d-flex align-items-center">Evaluar Atención (Anónimo)</a>
-        <a href="{% url 'oirs:consultar' %}" class="btn btn-outline-dark px-4 d-flex align-items-center">Consultar Estado por Folio</a>
+        <a href="{% url 'satisfaccion:web' %}" class="btn btn-salud px-4 d-flex align-items-center">Evaluar Atención (Web Anónimo)</a>
+        <a href="{% url 'oirs:consultar' %}" class="btn btn-outline-dark px-4 d-flex align-items-center">Consultar Folio</a>
+        <a href="{% url 'portal:programas' %}" class="btn btn-outline-primary px-4 d-flex align-items-center">Programas e Inscripción</a>
     </div>
 </div>
 
-<h2 class="h4 fw-bold mb-3">Red Asistencial Comunal (cargada desde PostgreSQL)</h2>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 fw-bold mb-2">Buscador Referencial de Sectorización (¿Qué CESFAM me corresponde?)</h2>
+        <form method="get" class="row g-2">
+            <div class="col-md-9">
+                <input type="text" name="sector" value="{{ sector_q }}" class="form-control" placeholder="Escribe tu sector o localidad (ej: Las Colinas, Pulmahue, Maquehue, Licanco, Centro)...">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-dsm w-100">Buscar mi CESFAM</button>
+            </div>
+        </form>
+        {% if sector_q %}
+            <div class="mt-3">
+                {% for r in resultados_sector %}
+                    <div class="alert alert-success mb-2">
+                        <strong>{{ r.nombre }}</strong> ({{ r.color_sector }}) · {{ r.direccion }} · Tel: {{ r.telefono }}
+                        <a href="{{ r.url_mapa }}" target="_blank" rel="noopener" class="ms-2">Ver en Google Maps</a>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-warning mb-0">No encontramos coincidencias exactas para "{{ sector_q }}". Revisa el listado en <a href="{% url 'portal:sectorizacion' %}">Sectorización</a>.</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Avisos Urgentes y Campañas Recientes</h2>
+    <a href="{% url 'portal:noticias' %}" class="btn btn-sm btn-outline-primary">Ver todas las noticias →</a>
+</div>
+<div class="row g-3 mb-4">
+    {% for a in avisos %}
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <span class="badge text-bg-info mb-2">{{ a.get_categoria_display }}</span>
+                <h3 class="h6 fw-bold"><a href="{% url 'portal:noticia_detalle' a.pk %}" class="text-decoration-none text-dark">{{ a.titulo }}</a></h3>
+                <p class="text-muted small mb-2">{{ a.resumen }}</p>
+                <div class="small text-secondary">{{ a.fecha_publicacion|date:"d/m/Y" }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="h4 fw-bold mb-3">Red Asistencial Comunal</h2>
 <div class="row g-3">
     {% for c in centros %}
     <div class="col-md-4">
         <div class="card h-100 shadow-sm">
             <div class="card-body">
-                <span class="badge text-bg-primary mb-2">{{ c.tipo }} · {{ c.codigo_deis }}</span>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge text-bg-primary">{{ c.tipo }} · {{ c.codigo_deis }}</span>
+                    {% if c.es_urgencia_24h %}
+                        <span class="badge text-bg-danger">Urgencia 24/7</span>
+                    {% else %}
+                        <span class="badge text-bg-success">Horario Hábil</span>
+                    {% endif %}
+                </div>
                 <h3 class="h5 card-title fw-bold">{{ c.nombre }}</h3>
-                <p class="card-text text-muted mb-0">{{ c.direccion }}</p>
+                <p class="small text-muted mb-1"><strong>Dirección:</strong> {{ c.direccion }}</p>
+                <p class="small text-muted mb-1"><strong>Horario:</strong> {{ c.horario }}</p>
+                <p class="small text-muted mb-2"><strong>Teléfono:</strong> {{ c.telefono }}</p>
+                {% if c.url_mapa %}
+                    <a href="{{ c.url_mapa }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Cómo llegar (Mapa)</a>
+                {% endif %}
             </div>
         </div>
     </div>
-    {% empty %}
-    <div class="col-12"><div class="alert alert-warning">No hay establecimientos cargados.</div></div>
     {% endfor %}
 </div>
 {% endblock %}

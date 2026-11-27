@@ -7,3 +7,5 @@ media/
 staticfiles/
 .vscode/
 .idea/
+
+emails_enviados/

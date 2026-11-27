@@ -13,10 +13,13 @@
                 </div>
 
                 <table class="table table-bordered">
-                    <tr><th class="bg-light w-35">Tipo de solicitud</th><td>{{ solicitud.get_tipo_solicitud_display }}</td></tr>
+                    <tr><th class="bg-light">Tipo de solicitud</th><td>{{ solicitud.get_tipo_solicitud_display }}</td></tr>
                     <tr><th class="bg-light">Establecimiento</th><td>{{ solicitud.establecimiento.nombre }} ({{ solicitud.establecimiento.codigo_deis }})</td></tr>
                     <tr><th class="bg-light">Causal</th><td>{{ solicitud.categoria.nombre_causal }}</td></tr>
                     <tr><th class="bg-light">Solicitante</th><td>{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }} · RUT {{ solicitud.solicitante.rut }}</td></tr>
+                    {% if solicitud.afectado %}
+                    <tr><th class="bg-light">Paciente afectado</th><td>{{ solicitud.afectado.nombres }} {{ solicitud.afectado.apellidos }} · RUT {{ solicitud.afectado.rut }} ({{ solicitud.afectado.relacion_solicitante }})</td></tr>
+                    {% endif %}
                     <tr><th class="bg-light">Fecha de ingreso</th><td>{{ solicitud.fecha_ingreso|date:"d/m/Y H:i" }}</td></tr>
                     <tr><th class="bg-light">Plazo límite legal (15 días hábiles)</th><td class="fw-bold text-success">{{ solicitud.fecha_vencimiento_legal|date:"d/m/Y" }}</td></tr>
                     <tr><th class="bg-light">Estado actual</th><td><span class="badge text-bg-primary">{{ solicitud.get_estado_actual_display }}</span></td></tr>

@@ -18,6 +18,9 @@
                 <p class="mb-1"><strong>Establecimiento:</strong> {{ solicitud.establecimiento.nombre }}</p>
                 <p class="mb-1"><strong>Causal:</strong> {{ solicitud.categoria.nombre_causal }}</p>
                 <p class="mb-1"><strong>Solicitante:</strong> {{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }} ({{ solicitud.solicitante.rut }})</p>
+                {% if solicitud.afectado %}
+                <p class="mb-1"><strong>Paciente Afectado:</strong> {{ solicitud.afectado.nombres }} {{ solicitud.afectado.apellidos }} ({{ solicitud.afectado.rut }}) · {{ solicitud.afectado.relacion_solicitante }} {% if solicitud.afectado.prevision %}· {{ solicitud.afectado.prevision }}{% endif %}</p>
+                {% endif %}
                 <p class="mb-3"><strong>Contacto:</strong> {{ solicitud.solicitante.email|default:"Sin email" }} · {{ solicitud.solicitante.telefono|default:"Sin teléfono" }}</p>
                 <p class="mb-1"><strong>Descripción de hechos:</strong></p>
                 <div class="p-3 bg-light rounded border mb-3">{{ solicitud.descripcion_hechos }}</div>
@@ -54,24 +57,12 @@
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="accion" value="actualizar">
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ form_estado.estado_nuevo.label }}</label>
-                        {{ form_estado.estado_nuevo }}
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ form_estado.categoria.label }}</label>
-                        {{ form_estado.categoria }}
-                    </div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">{{ form_estado.estado_nuevo.label }}</label>{{ form_estado.estado_nuevo }}</div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">{{ form_estado.categoria.label }}</label>{{ form_estado.categoria }}</div>
                     {% if user.tiene_alcance_comunal %}
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ form_estado.establecimiento.label }}</label>
-                        {{ form_estado.establecimiento }}
-                    </div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">{{ form_estado.establecimiento.label }}</label>{{ form_estado.establecimiento }}</div>
                     {% endif %}
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">{{ form_estado.observaciones.label }}</label>
-                        {{ form_estado.observaciones }}
-                    </div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">{{ form_estado.observaciones.label }}</label>{{ form_estado.observaciones }}</div>
                     <button type="submit" class="btn btn-dsm w-100">Guardar Cambio y Auditar</button>
                 </form>
             </div>
@@ -79,19 +70,29 @@
 
         <div class="card border-success shadow-sm">
             <div class="card-body">
-                <h2 class="h5 fw-bold text-success border-bottom pb-2">Emitir Respuesta Oficial</h2>
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                    <h2 class="h5 fw-bold text-success mb-0">Resolución Oficial</h2>
+                    {% if respuesta %}
+                        {% if respuesta.aprobada %}
+                            <span class="badge text-bg-success">Aprobada por {{ respuesta.aprobada_por.username }}</span>
+                        {% else %}
+                            <span class="badge text-bg-warning text-dark">Borrador (Pendiente firma)</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
                 <form method="post">
                     {% csrf_token %}
-                    <input type="hidden" name="accion" value="responder">
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ form_respuesta.texto_respuesta.label }}</label>
-                        {{ form_respuesta.texto_respuesta }}
-                    </div>
-                    <div class="form-check mb-3">
-                        {{ form_respuesta.cerrar_caso }}
-                        <label class="form-check-label small">{{ form_respuesta.cerrar_caso.label }}</label>
-                    </div>
-                    <button type="submit" class="btn btn-salud w-100">Emitir Resolución Oficial</button>
+                    <div class="mb-2"><label class="form-label small fw-semibold">{{ form_respuesta.texto_respuesta.label }}</label>{{ form_respuesta.texto_respuesta }}</div>
+                    {% if user.puede_aprobar_resolucion %}
+                        <div class="form-check mb-3">{{ form_respuesta.cerrar_caso }} <label class="form-check-label small">{{ form_respuesta.cerrar_caso.label }}</label></div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="accion" value="aprobar" class="btn btn-salud">Aprobar y Despachar Resolución Oficial</button>
+                            <button type="submit" name="accion" value="borrador" class="btn btn-outline-secondary">Guardar como Borrador</button>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-2">Tu rol ({{ user.get_rol_display }}) redacta la propuesta; la Dirección del centro valida y cierra el caso.</p>
+                        <button type="submit" name="accion" value="borrador" class="btn btn-warning w-100 fw-semibold">Guardar Propuesta (Borrador)</button>
+                    {% endif %}
                 </form>
             </div>
         </div>

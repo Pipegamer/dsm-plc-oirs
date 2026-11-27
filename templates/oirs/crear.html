@@ -49,7 +49,7 @@
                     </div>
 
                     <h2 class="h5 fw-bold border-bottom pb-2 mb-3">2. Identificación del Solicitante</h2>
-                    <div class="row g-3 mb-4">
+                    <div class="row g-3 mb-3">
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">{{ form.rut.label }} *</label>
                             {{ form.rut }}
@@ -79,15 +79,42 @@
                             {{ form.direccion }}
                         </div>
                         <div class="col-md-6">
-                            <div class="form-check">
-                                {{ form.pueblo_originario }}
-                                <label class="form-check-label">{{ form.pueblo_originario.label }}</label>
-                            </div>
+                            <div class="form-check">{{ form.pueblo_originario }} <label class="form-check-label">{{ form.pueblo_originario.label }}</label></div>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-check">
-                                {{ form.es_prais }}
-                                <label class="form-check-label">{{ form.es_prais.label }}</label>
+                            <div class="form-check">{{ form.es_prais }} <label class="form-check-label">{{ form.es_prais.label }}</label></div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mb-4">
+                        <div class="form-check mb-2">
+                            {{ form.es_otro_afectado }}
+                            <label class="form-check-label fw-semibold" for="chk-otro-afectado">{{ form.es_otro_afectado.label }}</label>
+                        </div>
+                        <div id="bloque-afectado" class="row g-3 mt-1" style="display:none;">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">{{ form.afectado_rut.label }} *</label>
+                                {{ form.afectado_rut }}
+                                <div class="text-danger small">{{ form.afectado_rut.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">{{ form.afectado_nombres.label }} *</label>
+                                {{ form.afectado_nombres }}
+                                <div class="text-danger small">{{ form.afectado_nombres.errors }}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">{{ form.afectado_apellidos.label }} *</label>
+                                {{ form.afectado_apellidos }}
+                                <div class="text-danger small">{{ form.afectado_apellidos.errors }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">{{ form.afectado_prevision.label }}</label>
+                                {{ form.afectado_prevision }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">{{ form.afectado_relacion.label }} *</label>
+                                {{ form.afectado_relacion }}
+                                <div class="text-danger small">{{ form.afectado_relacion.errors }}</div>
                             </div>
                         </div>
                     </div>
@@ -116,4 +143,13 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    const chk = document.getElementById("chk-otro-afectado");
+    const bloque = document.getElementById("bloque-afectado");
+    function toggleAfectado() { bloque.style.display = chk.checked ? "flex" : "none"; }
+    chk.addEventListener("change", toggleAfectado);
+    toggleAfectado();
+</script>
 {% endblock %}
