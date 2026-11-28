@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 import threading
 
 from django.conf import settings
@@ -92,11 +92,48 @@ def registrar_encuesta_anonima(codigo_deis: str, establecimiento: str, canal: st
     return col.insert_one(documento).inserted_id
 
 
-def metricas_por_establecimiento(codigo_deis: str | None = None) -> list[dict]:
+def _normalizar_fecha(valor, fin_dia: bool = False):
+    if valor is None:
+        return None
+    if isinstance(valor, str):
+        valor = valor.strip()
+        if not valor:
+            return None
+        try:
+            valor = date.fromisoformat(valor[:10])
+        except ValueError:
+            return None
+    if isinstance(valor, datetime):
+        return valor if valor.tzinfo else valor.replace(tzinfo=timezone.utc)
+    if isinstance(valor, date):
+        hora = time(23, 59, 59, 999999) if fin_dia else time(0, 0, 0)
+        return datetime.combine(valor, hora, tzinfo=timezone.utc)
+    return None
+
+
+def metricas_por_establecimiento(
+    codigo_deis: str | None = None,
+    fecha_desde=None,
+    fecha_hasta=None,
+) -> list[dict]:
     _, col = get_mongo_collection()
-    pipeline = []
+    match_filter = {}
     if codigo_deis:
-        pipeline.append({"$match": {"codigo_deis": codigo_deis}})
+        match_filter["codigo_deis"] = codigo_deis
+
+    dt_desde = _normalizar_fecha(fecha_desde, fin_dia=False)
+    dt_hasta = _normalizar_fecha(fecha_hasta, fin_dia=True)
+    if dt_desde or dt_hasta:
+        rango = {}
+        if dt_desde:
+            rango["$gte"] = dt_desde
+        if dt_hasta:
+            rango["$lte"] = dt_hasta
+        match_filter["timestamp"] = rango
+
+    pipeline = []
+    if match_filter:
+        pipeline.append({"$match": match_filter})
     pipeline.extend([
         {
             "$group": {
