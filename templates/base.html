@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{% static 'css/dsm.css' %}" rel="stylesheet">
+    <link href="{% static 'css/dsm.css' %}?v=3" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -37,8 +37,8 @@
     <nav class="navbar navbar-expand-xl navbar-dsm sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'portal:home' %}">
-                <span class="brand-crest">
-                    <img src="{% static 'img/logo-dsm.png' %}" alt="" style="width:100%;height:100%;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+                <span class="brand-crest" style="width:auto;height:44px;padding:4px 8px;background:#fff;border:1px solid #d9e2ec;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;overflow:visible;">
+                    <img style="height:34px;width:auto;max-width:145px;object-fit:contain;display:block;" src="{% static 'img/logo-dsm.png' %}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
                     <i class="bi bi-hospital-fill" style="display:none;"></i>
                 </span>
                 <span class="lh-sm">

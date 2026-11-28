@@ -30,6 +30,7 @@ class SecurityHeadersMiddleware:
             "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
             "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:; "
             "img-src 'self' data: https:; "
+            "connect-src 'self' https://cdn.jsdelivr.net; "
             "frame-src 'self' https://www.openstreetmap.org;"
         )
         return response
