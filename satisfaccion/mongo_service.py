@@ -1,6 +1,8 @@
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
+import threading
+
 from django.conf import settings
-from pymongo import MongoClient, ASCENDING, DESCENDING
+from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.errors import CollectionInvalid
 
 ENCUESTA_SCHEMA = {
@@ -31,9 +33,24 @@ ENCUESTA_SCHEMA = {
     }
 }
 
+_MONGO_CLIENTS = {}
+_MONGO_LOCK = threading.Lock()
+
+
+def _get_client():
+    uri = settings.MONGO_URI
+    client = _MONGO_CLIENTS.get(uri)
+    if client is None:
+        with _MONGO_LOCK:
+            client = _MONGO_CLIENTS.get(uri)
+            if client is None:
+                client = MongoClient(uri, maxPoolSize=100, serverSelectionTimeoutMS=3000)
+                _MONGO_CLIENTS[uri] = client
+    return client
+
 
 def get_mongo_collection():
-    client = MongoClient(settings.MONGO_URI, serverSelectionTimeoutMS=3000)
+    client = _get_client()
     db = client[settings.MONGO_DB_NAME]
     return db, db[settings.MONGO_COLLECTION]
 
@@ -50,6 +67,7 @@ def inicializar_coleccion_mongodb():
 
 
 def registrar_encuesta_anonima(codigo_deis: str, establecimiento: str, canal: str, notas: dict, comentario: str | None = None):
+    """Inserta encuesta estrictamente anónima (additionalProperties: False impide RUT o IP)."""
     _, col = get_mongo_collection()
     trato = int(notas["trato_usuario"])
     espera = int(notas["tiempo_espera"])
@@ -74,27 +92,11 @@ def registrar_encuesta_anonima(codigo_deis: str, establecimiento: str, canal: st
     return col.insert_one(documento).inserted_id
 
 
-def metricas_por_establecimiento(
-    codigo_deis: str | None = None,
-    fecha_desde: date | None = None,
-    fecha_hasta: date | None = None,
-) -> list[dict]:
+def metricas_por_establecimiento(codigo_deis: str | None = None) -> list[dict]:
     _, col = get_mongo_collection()
-    match_stage = {}
-    if codigo_deis:
-        match_stage["codigo_deis"] = codigo_deis
-
-    ts_filter = {}
-    if fecha_desde:
-        ts_filter["$gte"] = datetime(fecha_desde.year, fecha_desde.month, fecha_desde.day, 0, 0, 0, tzinfo=timezone.utc)
-    if fecha_hasta:
-        ts_filter["$lte"] = datetime(fecha_hasta.year, fecha_hasta.month, fecha_hasta.day, 23, 59, 59, tzinfo=timezone.utc)
-    if ts_filter:
-        match_stage["timestamp"] = ts_filter
-
     pipeline = []
-    if match_stage:
-        pipeline.append({"$match": match_stage})
+    if codigo_deis:
+        pipeline.append({"$match": {"codigo_deis": codigo_deis}})
     pipeline.extend([
         {
             "$group": {

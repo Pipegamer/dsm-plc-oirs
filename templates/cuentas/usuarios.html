@@ -1,0 +1,134 @@
+{% extends "extranet_base.html" %}
+{% block topbar_title %}Gestión de Usuarios y Roles RBAC (CU-14){% endblock %}
+{% block title %}Usuarios y Roles RBAC · Extranet DSM{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h5 fw-bold mb-1" style="color:var(--dsm-navy);"><i class="bi bi-person-plus-fill me-2"></i>Crear Funcionario</h1>
+                <p class="small text-muted mb-3">La contraseña se almacena cifrada con <strong>Argon2id</strong> (mínimo 12 caracteres).</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="crear">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Usuario institucional *</label>
+                        <input type="text" name="username" class="form-control" placeholder="ej: oirs.conunhuenu" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Nombre</label>
+                            <input type="text" name="first_name" class="form-control" placeholder="Ana">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Apellido</label>
+                            <input type="text" name="last_name" class="form-control" placeholder="Fuentes">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control" placeholder="usuario@salud.padrelascasas.cl">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Rol RBAC *</label>
+                        <select name="rol" class="form-select" required>
+                            {% for val, lbl in roles %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Establecimiento (obligatorio para OIRS/Dirección)</label>
+                        <select name="establecimiento" class="form-select">
+                            <option value="">-- Alcance Comunal / Global --</option>
+                            {% for e in establecimientos %}<option value="{{ e.pk }}">{{ e.nombre }} ({{ e.codigo_deis }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Contraseña inicial (≥ 12 caracteres) *</label>
+                        <input type="password" name="password" minlength="12" class="form-control" placeholder="Ej: ClaveDSM2026!" required>
+                    </div>
+                    <button type="submit" class="btn btn-dsm w-100"><i class="bi bi-shield-plus"></i>Registrar Funcionario</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card overflow-hidden">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Cuentas Registradas ({{ usuarios|length }})</span>
+                <span class="badge text-bg-light border text-muted">Baja lógica para preservar auditoría</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Rol RBAC y Alcance (RLS)</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ u.username }}</div>
+                                <div class="small text-muted">{{ u.get_full_name|default:u.email|default:"Sin correo" }}</div>
+                            </td>
+                            <td>
+                                <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="editar">
+                                    <input type="hidden" name="usuario_id" value="{{ u.pk }}">
+                                    <select name="rol" class="form-select form-select-sm" style="max-width:170px;">
+                                        {% for val, lbl in roles %}
+                                            <option value="{{ val }}" {% if u.rol == val %}selected{% endif %}>{{ lbl }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select name="establecimiento" class="form-select form-select-sm" style="max-width:165px;">
+                                        <option value="">Comunal</option>
+                                        {% for e in establecimientos %}
+                                            <option value="{{ e.pk }}" {% if u.establecimiento_id == e.pk %}selected{% endif %}>{{ e.nombre }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Guardar cambios RBAC"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                            </td>
+                            <td>
+                                {% if u.esta_bloqueado %}
+                                    <span class="badge text-bg-danger">Bloqueado ({{ u.intentos_fallidos }})</span>
+                                {% elif u.is_active %}
+                                    <span class="badge text-bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    {% if u.esta_bloqueado or u.intentos_fallidos > 0 %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="desbloquear">
+                                        <input type="hidden" name="usuario_id" value="{{ u.pk }}">
+                                        <button type="submit" class="btn btn-sm btn-warning">Desbloquear</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if u.pk != request.user.pk %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="toggle_activo">
+                                        <input type="hidden" name="usuario_id" value="{{ u.pk }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

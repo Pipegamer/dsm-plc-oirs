@@ -1,4 +1,4 @@
-"""
+r"""
 Prueba de carga y estrés concurrente sobre la aplicación real DSM Padre Las Casas.
 Uso:
   1) En una terminal: python manage.py runserver --noreload

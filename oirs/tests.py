@@ -452,3 +452,54 @@ class PruebasJwtYErroresSegurosTest(DsmBaseTestCase):
         r_api = self.client.get("/api/ruta-inexistente/")
         self.assertEqual(r_api.status_code, 404)
         self.assertEqual(r_api.json()["codigo"], 404)
+
+class PruebasCrudRbacAdminTiTest(DsmBaseTestCase):
+    def test_cp15_crud_usuarios_rbac_y_causales_exclusivo_admin_ti(self):
+        """CP-15: Solo ADMIN_TI gestiona usuarios/roles (Argon2id) y causales; otros roles reciben HTTP 403."""
+        admin_ti = Usuario.objects.create_user(
+            username="ti.test", password="PassTI2026!@#", rol="ADMIN_TI", is_staff=True
+        )
+
+        # 1. Otros roles (OIRS_CESFAM) son bloqueados con 403
+        self.client.login(username="oirs.colinas", password="PassCol2026!")
+        r_forb_u = self.client.get(reverse("cuentas:gestion_usuarios"))
+        r_forb_c = self.client.get(reverse("cuentas:gestion_causales"))
+        self.assertEqual(r_forb_u.status_code, 403)
+        self.assertEqual(r_forb_c.status_code, 403)
+        self.client.logout()
+
+        # 2. ADMIN_TI crea un nuevo funcionario con rol OIRS_CESFAM y verifica hash Argon2id
+        self.client.login(username="ti.test", password="PassTI2026!@#")
+        res_crear = self.client.post(
+            reverse("cuentas:gestion_usuarios"),
+            {
+                "accion": "crear",
+                "username": "oirs.nuevo",
+                "first_name": "Paula",
+                "last_name": "Mendez",
+                "email": "paula@salud.padrelascasas.cl",
+                "rol": "OIRS_CESFAM",
+                "establecimiento": self.colinas.pk,
+                "password": "ClaveSegura2026!",
+            },
+        )
+        self.assertEqual(res_crear.status_code, 302)
+        creado = Usuario.objects.get(username="oirs.nuevo")
+        self.assertTrue(creado.password.startswith("argon2$"))
+        self.assertEqual(creado.rol, "OIRS_CESFAM")
+        self.assertEqual(creado.establecimiento_id, self.colinas.pk)
+
+        # 3. ADMIN_TI aplica baja logica (desactivar sin borrar historial) y agrega una causal
+        self.client.post(
+            reverse("cuentas:gestion_usuarios"),
+            {"accion": "toggle_activo", "usuario_id": creado.pk},
+        )
+        creado.refresh_from_db()
+        self.assertFalse(creado.is_active)
+
+        res_cat = self.client.post(
+            reverse("cuentas:gestion_causales"),
+            {"accion": "crear", "nombre_causal": "Atención Dental", "descripcion": "Consultas odontológicas."},
+        )
+        self.assertEqual(res_cat.status_code, 302)
+        self.assertTrue(CategoriaCausal.objects.filter(nombre_causal="Atención Dental", activa=True).exists())

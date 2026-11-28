@@ -52,6 +52,12 @@
                     </a>
                 {% endif %}
                 {% if user.puede_ver_auditoria %}
+                    <a class="side-link {% if request.resolver_match.url_name == 'gestion_usuarios' %}active{% endif %}" href="{% url 'cuentas:gestion_usuarios' %}">
+                        <i class="bi bi-people-fill"></i>Usuarios y Roles (RBAC)
+                    </a>
+                    <a class="side-link {% if request.resolver_match.url_name == 'gestion_causales' %}active{% endif %}" href="{% url 'cuentas:gestion_causales' %}">
+                        <i class="bi bi-tags-fill"></i>Catálogo de Causales
+                    </a>
                     <a class="side-link {% if request.resolver_match.url_name == 'auditoria' %}active{% endif %}" href="{% url 'cuentas:auditoria' %}">
                         <i class="bi bi-shield-check"></i>Auditoría TI y Cuentas
                     </a>
