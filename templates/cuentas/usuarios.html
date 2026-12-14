@@ -1,13 +1,13 @@
 {% extends "extranet_base.html" %}
-{% block topbar_title %}Gestión de Usuarios y Roles RBAC (CU-14){% endblock %}
-{% block title %}Usuarios y Roles RBAC · Extranet DSM{% endblock %}
+{% block topbar_title %}Gestión de Usuarios y Permisos{% endblock %}
+{% block title %}Usuarios y Permisos · Extranet DSM{% endblock %}
 {% block content %}
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body p-4">
                 <h1 class="h5 fw-bold mb-1" style="color:var(--dsm-navy);"><i class="bi bi-person-plus-fill me-2"></i>Crear Funcionario</h1>
-                <p class="small text-muted mb-3">La contraseña se almacena cifrada con <strong>Argon2id</strong> (mínimo 12 caracteres).</p>
+                <p class="small text-muted mb-3">La contraseña institucional debe contener al menos 12 caracteres.</p>
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="accion" value="crear">
@@ -30,7 +30,7 @@
                         <input type="email" name="email" class="form-control" placeholder="usuario@salud.padrelascasas.cl">
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Rol RBAC *</label>
+                        <label class="form-label small fw-semibold">Perfil / Rol *</label>
                         <select name="rol" class="form-select" required>
                             {% for val, lbl in roles %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
                         </select>
@@ -63,7 +63,7 @@
                     <thead>
                         <tr>
                             <th>Usuario</th>
-                            <th>Rol RBAC y Alcance (RLS)</th>
+                            <th>Rol y Establecimiento</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
@@ -91,7 +91,7 @@
                                             <option value="{{ e.pk }}" {% if u.establecimiento_id == e.pk %}selected{% endif %}>{{ e.nombre }}</option>
                                         {% endfor %}
                                     </select>
-                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Guardar cambios RBAC"><i class="bi bi-check-lg"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Guardar cambios"><i class="bi bi-check-lg"></i></button>
                                 </form>
                             </td>
                             <td>

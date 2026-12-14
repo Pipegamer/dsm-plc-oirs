@@ -45,7 +45,7 @@ class PruebasUnitariasYReglasTest(TestCase):
         """CP-02: Valida RUTs reales válidos, inválidos, vacíos y payloads SQLi."""
         self.assertTrue(validar_rut("12.345.678-5"))
         self.assertTrue(validar_rut("123456785"))
-        self.assertTrue(validar_rut("11.111.111-1"))
+        self.assertTrue(validar_rut("12.345.678-5"))
         self.assertTrue(validar_rut("12.345.675-0"))
         self.assertTrue(validar_rut("18.345.675-K"))
 
@@ -132,7 +132,7 @@ class PruebasIntegralesOirsYSeguridadTest(DsmBaseTestCase):
 
     def test_cp06_flujo_bpmn_borrador_vs_aprobacion_director(self):
         """CP-06: Encargado local solo redacta borrador (403 si intenta aprobar); Director aprueba y cierra."""
-        solicitante = Solicitante.objects.create(rut="11111111-1", nombres="Pedro", apellidos="Demo")
+        solicitante = Solicitante.objects.create(rut="12345678-5", nombres="Pedro", apellidos="Demo")
         sol = SolicitudOIRS.objects.create(
             folio="OIRS-2026-PLC-9002",
             tipo_solicitud="RECLAMO",

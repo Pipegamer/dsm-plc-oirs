@@ -40,7 +40,7 @@
                         <i class="bi bi-kanban"></i>Bandeja OIRS
                     </a>
                     <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'satisfaccion:dashboard' %}">
-                        <i class="bi bi-bar-chart-line"></i>Dashboard Híbrido
+                        <i class="bi bi-bar-chart-line"></i>Tablero de Gestión
                     </a>
                     <a class="side-link" href="{% url 'oirs:crear' %}">
                         <i class="bi bi-file-earmark-plus"></i>Digitar Presencial
@@ -53,7 +53,7 @@
                 {% endif %}
                 {% if user.puede_ver_auditoria %}
                     <a class="side-link {% if request.resolver_match.url_name == 'gestion_usuarios' %}active{% endif %}" href="{% url 'cuentas:gestion_usuarios' %}">
-                        <i class="bi bi-people-fill"></i>Usuarios y Roles (RBAC)
+                        <i class="bi bi-people-fill"></i>Usuarios y Permisos
                     </a>
                     <a class="side-link {% if request.resolver_match.url_name == 'gestion_causales' %}active{% endif %}" href="{% url 'cuentas:gestion_causales' %}">
                         <i class="bi bi-tags-fill"></i>Catálogo de Causales

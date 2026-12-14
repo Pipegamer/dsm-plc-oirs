@@ -1,6 +1,6 @@
 from django import forms
 from .models import CategoriaCausal, Establecimiento, SolicitudOIRS
-from .services import normalizar_rut, validar_rut
+from .services import normalizar_rut, validar_rut, validar_telefono_chile
 
 
 class SolicitudOIRSForm(forms.Form):
@@ -32,7 +32,7 @@ class SolicitudOIRSForm(forms.Form):
     rut = forms.CharField(
         label="RUT del solicitante",
         max_length=15,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: 16420891-3"}),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: 12.345.678-5"}),
     )
     nombres = forms.CharField(
         label="Nombres",
@@ -82,7 +82,7 @@ class SolicitudOIRSForm(forms.Form):
         label="RUT del paciente afectado",
         max_length=15,
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: 11111111-1"}),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: 15.345.678-K"}),
     )
     afectado_nombres = forms.CharField(
         label="Nombres del afectado",
@@ -110,7 +110,7 @@ class SolicitudOIRSForm(forms.Form):
     )
 
     autoriza_notificacion_email = forms.BooleanField(
-        label="Autorizo recibir la respuesta oficial por correo electrónico (Ley N° 20.584)",
+        label="Autorizo recibir la respuesta oficial por correo electrónico",
         required=False,
         initial=True,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
@@ -129,8 +129,17 @@ class SolicitudOIRSForm(forms.Form):
     def clean_rut(self):
         rut = self.cleaned_data.get("rut", "")
         if not validar_rut(rut):
-            raise forms.ValidationError("RUT inválido: verifique el dígito verificador (regla Módulo 11).")
+            raise forms.ValidationError("Ingrese un RUT chileno válido (ej: 12.345.678-5).")
         return normalizar_rut(rut)
+
+    def clean_telefono(self):
+        tel = (self.cleaned_data.get("telefono") or "").strip()
+        if not tel:
+            return ""
+        normalizado = validar_telefono_chile(tel)
+        if normalizado is None:
+            raise forms.ValidationError("Ingrese un teléfono chileno válido de 9 dígitos (ej: +56 9 8412 3456).")
+        return normalizado
 
     def clean(self):
         cleaned = super().clean()
@@ -143,7 +152,7 @@ class SolicitudOIRSForm(forms.Form):
         if cleaned.get("es_otro_afectado"):
             rut_af = cleaned.get("afectado_rut", "")
             if not validar_rut(rut_af):
-                self.add_error("afectado_rut", "RUT del afectado inválido (regla Módulo 11).")
+                self.add_error("afectado_rut", "Ingrese un RUT válido para el paciente afectado.")
             else:
                 cleaned["afectado_rut"] = normalizar_rut(rut_af)
             if not cleaned.get("afectado_nombres"):

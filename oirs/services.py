@@ -33,11 +33,14 @@ def normalizar_rut(rut: str) -> str:
 
 
 def validar_rut(rut: str) -> bool:
-    limpio = re.sub(r"[^0-9kK]", "", rut or "").upper()
-    if len(limpio) < 8 or not limpio[:-1].isdigit():
+    limpio = re.sub(r"[^0-9kK]", "", (rut or "").strip()).upper()
+    if len(limpio) < 8 or len(limpio) > 9 or not limpio[:-1].isdigit():
         return False
 
     cuerpo, dv = limpio[:-1], limpio[-1]
+    if int(cuerpo) < 1_000_000 or len(set(cuerpo)) == 1:
+        return False
+
     suma, mult = 0, 2
     for digito in reversed(cuerpo):
         suma += int(digito) * mult
@@ -46,6 +49,22 @@ def validar_rut(rut: str) -> bool:
     resto = 11 - (suma % 11)
     esperado = "0" if resto == 11 else ("K" if resto == 10 else str(resto))
     return dv == esperado
+
+
+def validar_telefono_chile(telefono: str) -> str | None:
+    raw = (telefono or "").strip()
+    if not raw:
+        return ""
+    if not re.fullmatch(r"[\d\s\+\-\(\)]+", raw):
+        return None
+    digitos = re.sub(r"\D", "", raw)
+    if digitos.startswith("56") and len(digitos) == 11:
+        digitos = digitos[2:]
+    if len(digitos) != 9 or digitos[0] not in "2345679":
+        return None
+    if len(set(digitos)) <= 2 or digitos in ("123456789", "987654321"):
+        return None
+    return f"+56 {digitos[0]} {digitos[1:5]} {digitos[5:]}"
 
 
 def obtener_ip_cliente(request) -> str | None:

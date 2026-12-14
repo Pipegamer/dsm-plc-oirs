@@ -7,7 +7,7 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <div>
-                        <span class="badge text-bg-primary mb-1">Ley N° 20.584 · Plazo Legal 15 Días Hábiles</span>
+                        <span class="badge text-bg-primary mb-1">Plazo de Respuesta: 15 Días Hábiles</span>
                         <h1 class="h3 fw-bold mb-0">Formulario de Solicitud Ciudadana OIRS</h1>
                     </div>
                     {% if es_funcionario %}
@@ -73,6 +73,7 @@
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">{{ form.telefono.label }}</label>
                             {{ form.telefono }}
+                            <div class="text-danger small">{{ form.telefono.errors }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">{{ form.direccion.label }}</label>

@@ -31,7 +31,7 @@
                 </div>
                 <p class="mb-1"><strong>Establecimiento:</strong> {{ solicitud.establecimiento.nombre }}</p>
                 <p class="mb-1"><strong>Tipo / Causal:</strong> {{ solicitud.get_tipo_solicitud_display }} · {{ solicitud.categoria.nombre_causal }}</p>
-                <p class="mb-3"><strong>Fecha límite legal (Ley 20.584):</strong> {{ solicitud.fecha_vencimiento_legal|date:"d/m/Y" }} ({{ semaforo.etiqueta }})</p>
+                <p class="mb-3"><strong>Fecha límite legal:</strong> {{ solicitud.fecha_vencimiento_legal|date:"d/m/Y" }} ({{ semaforo.etiqueta }})</p>
 
                 {% if respuesta %}
                 <div class="alert alert-success">
